@@ -46,6 +46,8 @@ const {
   CREDENTIAL_MINT_FIELD,
   CREDENTIAL_MINT_ORDER,
   CREDENTIAL_KINDS_NOT_LISTED,
+  FLAG_KEY_EXPIRY_DAYS,
+  resolveFlagKeyExpiry,
 } = await import('./credential-inventory.ts')
 
 const EMPTY = { apiKeys: [], flagReadKeys: [], flagSyncKeys: [], agentWriteKeys: [] }
@@ -432,4 +434,39 @@ test('the flag_admin entry no longer claims there are no live rows (D11-3)', () 
   // It stays UNLINKED, because there is genuinely no surface: a link to a page that does not exist is
   // the "control that goes nowhere" defect this epic exists to remove.
   assert.equal(entry.where, null, 'flag_admin gained a link to a minting surface that does not exist')
+})
+
+// ── --expires: a chosen life for a flag credential (2026-12-01, seed agent-full-control gap 2) ──────────────────────
+
+test('not asking keeps the console default: FLAG_KEY_EXPIRY_DAYS, for both flag kinds', () => {
+  const now = Date.parse('2026-12-01T00:00:00Z')
+  for (const kind of ['flag_read', 'flag_sync'] as const) {
+    for (const raw of [undefined, null, '']) {
+      const r = resolveFlagKeyExpiry(kind, raw, now)
+      assert.ok(r.ok)
+      if (r.ok) assert.equal(r.expiresAt?.getTime(), now + FLAG_KEY_EXPIRY_DAYS * 86_400_000)
+    }
+  }
+})
+
+test('a flag_read key may be minted to never expire, and only because the caller said "never"', () => {
+  const r = resolveFlagKeyExpiry('flag_read', 'never')
+  assert.deepEqual(r, { ok: true, expiresAt: null })
+  assert.deepEqual(resolveFlagKeyExpiry('flag_read', ' NEVER '), { ok: true, expiresAt: null })
+})
+
+test('a flag_sync key writes definitions, so "never" is refused', () => {
+  const r = resolveFlagKeyExpiry('flag_sync', 'never')
+  assert.equal(r.ok, false)
+  if (!r.ok) assert.match(r.error, /always expires/)
+})
+
+test('a day count must be one of the offered choices', () => {
+  const now = Date.parse('2026-12-01T00:00:00Z')
+  const r = resolveFlagKeyExpiry('flag_sync', '90', now)
+  assert.ok(r.ok)
+  if (r.ok) assert.equal(r.expiresAt?.toISOString(), '2027-03-01T00:00:00.000Z')
+  for (const bad of ['365', '0', '-7', '7.5', 'forever', 30.0001]) {
+    assert.equal(resolveFlagKeyExpiry('flag_read', bad).ok, false, String(bad))
+  }
 })

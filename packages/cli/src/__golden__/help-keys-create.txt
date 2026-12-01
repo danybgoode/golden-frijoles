@@ -12,14 +12,19 @@ Usage
   These have different blast radii and the product models them separately; a CLI that
   flattened them into "a key" would hand out the widest one by accident.
 
+--expires is optional and defaults to 30 days. A flag_read key may be "never" (it reads one
+  environment and is revocable at any time; an expired read key fails silently). A flag_sync
+  key writes definitions, so it takes 7, 30 or 90. An ingest key has no expiry at all.
+
   The value is printed ONCE. Only its hash is stored, so it cannot be shown again.
 
 Flags
-  --project <slug>     the project (default: the remembered one)
-  --type <kind>        ingest | flag_read | flag_sync — required
-  --label <text>       what holds it — required
-  --env <environment>  required for flag_read
-  --source <name>      required for flag_sync
+  --project <slug>        the project (default: the remembered one)
+  --type <kind>           ingest | flag_read | flag_sync — required
+  --label <text>          what holds it — required
+  --env <environment>     required for flag_read
+  --source <name>         required for flag_sync
+  --expires <days|never>  flag_read: never | 7 | 30 | 90 · flag_sync: 7 | 30 | 90 (default 30)
 
 Exit codes
   0  ok         it worked
