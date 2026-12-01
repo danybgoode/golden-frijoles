@@ -247,6 +247,33 @@ test('kill flips the default to the false variant AND CLEARS EVERY RULE', () => 
   assert.deepEqual(plan.definition.rules, [])
 })
 
+test('kill releases a feature from an experiment: the split AND its metadata go, other metadata stays', () => {
+  const current = boolFlag({
+    rules: [
+      { priority: 0, clauses: [], rollout: { basisPoints: 5000 }, variantKey: ON_VARIANT_KEY },
+      { priority: 10, clauses: [], rollout: { basisPoints: 10000 }, variantKey: OFF_VARIANT_KEY },
+    ],
+    metadata: {
+      experiment_key: 'pe_home_copy_test',
+      experiment_version: 1,
+      experiment_rules: '0,10',
+      owner: 'growth',
+    },
+  })
+  const plan = unwrap(planFlagKill({ current, environments: ['production'] }))
+  assert.deepEqual(plan.definition.rules, [])
+  // Kept, these keys make the builder refuse every new test on this feature, with no way to release it.
+  assert.deepEqual(plan.definition.metadata, { owner: 'growth' })
+})
+
+test('kill of a flag that only had experiment metadata leaves no empty metadata object behind', () => {
+  const current = boolFlag({
+    metadata: { experiment_key: 'x', experiment_version: 2, experiment_rules: '0,10' },
+  })
+  const plan = unwrap(planFlagKill({ current, environments: ['production'] }))
+  assert.equal(plan.definition.metadata, undefined)
+})
+
 test('kill refuses a non-boolean flag rather than guessing an off', () => {
   const result = planFlagKill({
     current: {
