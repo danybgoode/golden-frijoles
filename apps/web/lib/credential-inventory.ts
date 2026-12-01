@@ -129,6 +129,52 @@ export const CLI_TOKEN_EXPIRY_DAYS = [7, 30, 90] as const
 export const FLAG_KEY_EXPIRY_DAYS = 30
 
 /**
+ * What a caller may choose for a flag credential's life (`frijoles keys create --expires`), per kind.
+ *
+ * Asked for on 2026-12-01 (seed `agent-full-control`, gap 2): `FLAG_KEY_EXPIRY_DAYS` was the only answer, nobody had
+ * chosen it, and an expired READ key fails silently: the site serves its saved snapshot and stops seeing changes.
+ * Miyagi Sánchez lost flag control that way on 2026-08-27, 2026-10-22 and 2026-11-29.
+ *
+ * - Not asking still gets `FLAG_KEY_EXPIRY_DAYS`, so no caller's behaviour changes unless it asks.
+ * - `never` is offered for `flag_read` ONLY: it reads one environment's snapshot and is revocable at any time.
+ * - `flag_sync` WRITES flag definitions, so it always has an end date (the seed: keys that can write keep theirs).
+ */
+export const FLAG_KEY_EXPIRY_CHOICES = {
+  flag_read: ['never', 7, 30, 90],
+  flag_sync: [7, 30, 90],
+} as const
+
+export type FlagKeyExpiry = { ok: true; expiresAt: Date | null } | { ok: false; error: string }
+
+/** `raw` is what the caller sent (absent, a day count, or "never"); `null` expiresAt means "until revoked". */
+export function resolveFlagKeyExpiry(
+  kind: keyof typeof FLAG_KEY_EXPIRY_CHOICES,
+  raw: unknown,
+  now: number = Date.now()
+): FlagKeyExpiry {
+  const days = (n: number) => new Date(now + n * 86_400_000)
+  if (raw === undefined || raw === null || raw === '')
+    return { ok: true, expiresAt: days(FLAG_KEY_EXPIRY_DAYS) }
+  const choices: readonly (string | number)[] = FLAG_KEY_EXPIRY_CHOICES[kind]
+  const value = String(raw).trim().toLowerCase()
+  if (value === 'never') {
+    return choices.includes('never')
+      ? { ok: true, expiresAt: null }
+      : {
+          ok: false,
+          error: `A ${kind} key writes flag definitions, so it always expires: --expires ${choices.join(', ')} (days).`,
+        }
+  }
+  const n = Number(value)
+  if (!Number.isInteger(n) || !choices.includes(n))
+    return {
+      ok: false,
+      error: `--expires must be one of: ${choices.join(', ')}${kind === 'flag_read' ? '' : ' (days)'}.`,
+    }
+  return { ok: true, expiresAt: days(n) }
+}
+
+/**
  * What minting each kind actually ASKS FOR — the reason the four forms could not simply be merged.
  *
  * ⚠️ This is the fact the previous sprint used to defer the work, quoted from its own comment:

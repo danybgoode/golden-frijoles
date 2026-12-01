@@ -94,6 +94,10 @@ export const keysCreateCommand: Command = {
   These have different blast radii and the product models them separately; a CLI that
   flattened them into "a key" would hand out the widest one by accident.
 
+--expires is optional and defaults to 30 days. A flag_read key may be "never" (it reads one
+  environment and is revocable at any time; an expired read key fails silently). A flag_sync
+  key writes definitions, so it takes 7, 30 or 90. An ingest key has no expiry at all.
+
   The value is printed ONCE. Only its hash is stored, so it cannot be shown again.`,
   flags: [
     { name: 'project', value: '<slug>', describe: 'the project (default: the remembered one)' },
@@ -101,6 +105,11 @@ export const keysCreateCommand: Command = {
     { name: 'label', value: '<text>', describe: 'what holds it — required' },
     { name: 'env', value: '<environment>', describe: 'required for flag_read' },
     { name: 'source', value: '<name>', describe: 'required for flag_sync' },
+    {
+      name: 'expires',
+      value: '<days|never>',
+      describe: 'flag_read: never | 7 | 30 | 90 · flag_sync: 7 | 30 | 90 (default 30)',
+    },
   ],
   async run(context): Promise<ExitCode> {
     const project = resolveProject(context)
@@ -126,6 +135,24 @@ export const keysCreateCommand: Command = {
       context.emit.fail('invalid', 'A flag_sync key is attributed to a source catalog. Pass --source.')
       return EXIT.USAGE
     }
+    // --expires, checked here too so the refusal names the kind without a round-trip. The server
+    // (resolveFlagKeyExpiry) is the authority; these sets mirror FLAG_KEY_EXPIRY_CHOICES.
+    const expires = flagValue(context.args, 'expires')?.trim().toLowerCase()
+    if (expires !== undefined) {
+      const allowed =
+        type === 'flag_read' ? ['never', '7', '30', '90'] : type === 'flag_sync' ? ['7', '30', '90'] : []
+      if (!allowed.includes(expires)) {
+        context.emit.fail(
+          'invalid',
+          type === 'ingest'
+            ? 'An ingest key has no expiry: it lives until you revoke it. Drop --expires.'
+            : expires === 'never'
+              ? 'A flag_sync key writes flag definitions, so it always expires: --expires 7, 30 or 90.'
+              : `--expires for a ${type} key must be one of: ${allowed.join(', ')}.`
+        )
+        return EXIT.USAGE
+      }
+    }
 
     const result = await context.api!.post<{
       id: string
@@ -140,6 +167,7 @@ export const keysCreateCommand: Command = {
       label,
       environment: flagValue(context.args, 'env'),
       source: flagValue(context.args, 'source'),
+      expires,
     })
     if (result.kind === 'network') {
       context.emit.fail('server_error', result.message)

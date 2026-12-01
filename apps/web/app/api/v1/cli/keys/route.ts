@@ -6,7 +6,7 @@ import { cliError, cliOk, readCliBody, requireCliOwner } from '@/lib/cli-auth'
 import { issueApiKey, listProjectKeys, revokeApiKey } from '@/lib/api-keys'
 import { listFlagReadKeys, mintFlagReadKey, revokeFlagReadKey } from '@/lib/flag-read-keys'
 import { listFlagSyncKeys, mintFlagSyncKey, revokeFlagSyncKey } from '@/lib/flag-sync-keys'
-import { FLAG_KEY_EXPIRY_DAYS } from '@/lib/credential-inventory'
+import { resolveFlagKeyExpiry } from '@/lib/credential-inventory'
 import { recordAudit } from '@/lib/audit'
 
 // golden-frijoles-cli · Story 1.4 (`frijoles init` mints a flag_read key) and Story 2.6 (`frijoles keys`).
@@ -25,11 +25,11 @@ import { recordAudit } from '@/lib/audit'
 // `flag_sync` key with no source are both refused rather than defaulted, because a default here
 // mints a credential pointed somewhere the caller did not choose.
 //
-// ── Expiry is not a parameter, deliberately ───────────────────────────────────────────────────
-// Both flag credentials get `FLAG_KEY_EXPIRY_DAYS`, the constant the console's own mint action
-// applies. That constant exists because a sprint nearly dropped the expiry silently and minted
-// credentials that never expire under a comment claiming someone had chosen that. Reading it here
-// is what stops the CLI and the console disagreeing about how long a key lives.
+// ── Expiry: the default is the console's, a choice is explicit ───────────────────────────────
+// Not sending `expires` gets `FLAG_KEY_EXPIRY_DAYS`, the constant the console's own mint action applies, so the CLI
+// and the console still agree by default. Since 2026-12-01 a caller may CHOOSE (`--expires`): a day count, or `never`
+// for a flag_read key only. The rules live in `resolveFlagKeyExpiry`, beside the constant, so a "never" can only
+// exist because someone asked for it, never because a value went missing (the bug that constant was born from).
 
 export const runtime = 'nodejs'
 
@@ -111,7 +111,8 @@ export async function POST(req: NextRequest) {
   if (label.length < 1 || label.length > 120)
     return cliError('invalid', 'A label of 1–120 characters is required.')
 
-  const expiresAt = new Date(Date.now() + FLAG_KEY_EXPIRY_DAYS * 86_400_000)
+  if (type === 'ingest' && input.expires !== undefined && input.expires !== null && input.expires !== '')
+    return cliError('invalid', 'An ingest key has no expiry: it lives until you revoke it. Drop --expires.')
 
   if (type === 'ingest') {
     const result = await issueApiKey(context.projectId, label)
@@ -129,6 +130,9 @@ export async function POST(req: NextRequest) {
     const environment = input.environment
     if (typeof environment !== 'string' || !isFlagEnvironment(environment))
       return cliError('invalid', 'A flag_read key needs --env development|preview|production.')
+    const expiry = resolveFlagKeyExpiry('flag_read', input.expires)
+    if (!expiry.ok) return cliError('invalid', expiry.error)
+    const expiresAt = expiry.expiresAt
     // The RPC audits `flag_read_key_minted` itself, inside the same statement that inserts the row,
     // so there is no recordAudit here — a second one would double-count the mint.
     const result = await mintFlagReadKey({
@@ -144,7 +148,7 @@ export async function POST(req: NextRequest) {
       id: result.id,
       label,
       scope: environment,
-      expiresAt: expiresAt.toISOString(),
+      expiresAt: expiresAt ? expiresAt.toISOString() : null,
       key: result.plaintext,
     })
   }
@@ -155,6 +159,9 @@ export async function POST(req: NextRequest) {
       'invalid',
       'A flag_sync key needs --source: 1–64 lowercase letters, numbers, underscores or hyphens.'
     )
+  const syncExpiry = resolveFlagKeyExpiry('flag_sync', input.expires)
+  if (!syncExpiry.ok) return cliError('invalid', syncExpiry.error)
+  const expiresAt = syncExpiry.expiresAt as Date
   const result = await mintFlagSyncKey({
     projectId: context.projectId,
     label,

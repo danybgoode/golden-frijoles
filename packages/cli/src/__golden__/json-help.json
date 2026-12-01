@@ -1099,6 +1099,11 @@
             "flag": "--source",
             "takesValue": true,
             "describe": "required for flag_sync"
+          },
+          {
+            "flag": "--expires",
+            "takesValue": true,
+            "describe": "flag_read: never | 7 | 30 | 90 · flag_sync: 7 | 30 | 90 (default 30)"
           }
         ]
       },

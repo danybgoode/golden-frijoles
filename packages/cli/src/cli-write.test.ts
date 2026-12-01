@@ -457,6 +457,84 @@ test('a minted key is printed, and the report carries its id', async () => {
   assert.equal(body.key, 'gb_key_x')
 })
 
+test('keys create --expires never sends "never" for a flag_read key, and prints that it does not expire', async () => {
+  const { writer, out } = capture()
+  const sent: Sent[] = []
+  const code = await run({
+    argv: [
+      'keys',
+      'create',
+      '--type',
+      'flag_read',
+      '--env',
+      'production',
+      '--label',
+      'prod',
+      '--expires',
+      'never',
+    ],
+    writer,
+    env: sandbox(),
+    fetchImpl: stubWrite(
+      {
+        body: {
+          ok: true,
+          id: 'k1',
+          type: 'flag_read',
+          label: 'prod',
+          scope: 'production',
+          expiresAt: null,
+          key: 'gf_fr_x',
+        },
+      },
+      sent
+    ),
+  })
+  assert.equal(code, EXIT.OK)
+  assert.equal(sent[0].body.expires, 'never')
+  assert.match(out.join('\n'), /does not expire/)
+})
+
+test('keys create --expires is refused locally where it cannot apply', async () => {
+  for (const argv of [
+    ['keys', 'create', '--type', 'flag_sync', '--source', 'ci', '--label', 'x', '--expires', 'never'],
+    ['keys', 'create', '--type', 'flag_read', '--env', 'production', '--label', 'x', '--expires', '365'],
+    ['keys', 'create', '--type', 'ingest', '--label', 'x', '--expires', '30'],
+  ]) {
+    const { writer } = capture()
+    assert.equal(
+      await run({ argv, writer, env: sandbox(), fetchImpl: noNetwork }),
+      EXIT.USAGE,
+      argv.join(' ')
+    )
+  }
+})
+
+test('keys create without --expires sends nothing for it, so the server keeps its default', async () => {
+  const { writer } = capture()
+  const sent: Sent[] = []
+  await run({
+    argv: ['keys', 'create', '--type', 'flag_read', '--env', 'production', '--label', 'prod'],
+    writer,
+    env: sandbox(),
+    fetchImpl: stubWrite(
+      {
+        body: {
+          ok: true,
+          id: 'k2',
+          type: 'flag_read',
+          label: 'prod',
+          scope: 'production',
+          expiresAt: '2026-12-31T00:00:00Z',
+          key: 'x',
+        },
+      },
+      sent
+    ),
+  })
+  assert.equal(sent[0].body.expires, undefined)
+})
+
 // ── diff ──────────────────────────────────────────────────────────────────────────────────────
 
 test('diff refuses both forms at once, and neither — it never guesses which was meant', async () => {
