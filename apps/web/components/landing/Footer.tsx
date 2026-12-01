@@ -21,6 +21,13 @@ export function Footer() {
           <a className="icon-link" href="https://github.com/danybgoode/golden-frijoles">
             <Icon name="external" /> GitHub
           </a>
+          {/* The studio that runs Golden Frijoles; the UTM lets its analytics count visits from here. */}
+          <a
+            className="icon-link"
+            href="https://despachobonsai.com/work/golden-frijoles?utm_source=goldenfrijoles&utm_medium=referral&utm_campaign=built-by"
+          >
+            Built by Despacho Bonsai
+          </a>
           {/* landing-launch-experiment D8 — the visitor can change their analytics answer at any time. */}
           <CookieSettingsLink />
           {/* landing-launch-experiment S4 — the Terms and the Privacy notice (lib/legal.ts). */}
