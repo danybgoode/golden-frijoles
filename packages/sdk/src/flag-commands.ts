@@ -39,6 +39,7 @@ import {
   type FlagVariant,
   type JsonValue,
 } from './flags'
+import { EXPERIMENT_METADATA_KEYS } from './flag-telemetry'
 import { percentToBasisPoints } from './rollout-percent'
 
 /**
@@ -316,7 +317,17 @@ export function planFlagKill(input: {
       'This flag has no variant whose value is false, so there is nothing to kill it to. Use `frijoles flags set`.'
     )
 
-  return planned({ ...input.current, defaultVariantKey: off.key, rules: [] }, environments)
+  // Every rule goes, an experiment's split with them, so the experiment's three metadata keys go too. Kept, they
+  // would claim the feature for a test that no longer serves anywhere, and the builder would refuse every new test
+  // on it ("Another test is using this feature") with no way left to release it: a decided test can't be deleted,
+  // and an invalid or inconclusive decision has no winner to roll out (despachobonsai, 2026-12-01).
+  const metadata = { ...(input.current.metadata ?? {}) }
+  for (const k of Object.values(EXPERIMENT_METADATA_KEYS)) delete metadata[k]
+  const { metadata: _drop, ...rest } = input.current
+  return planned(
+    { ...rest, ...(Object.keys(metadata).length ? { metadata } : {}), defaultVariantKey: off.key, rules: [] },
+    environments
+  )
 }
 
 /**
