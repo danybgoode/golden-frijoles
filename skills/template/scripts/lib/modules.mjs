@@ -268,9 +268,9 @@ export function recipeModules(name) {
 export function resolve(ids, have = []) {
   const want = new Set();
   const unknown = [];
-  for (const id of ids) (byId(id) ? want.add(id) : unknown.push(id));
+  for (const id of ids) byId(id) ? want.add(id) : unknown.push(id);
   const met = (n) => want.has(n) || have.includes(n);
-  for (let changed = true; changed; ) {
+  for (let changed = true; changed;) {
     changed = false;
     for (const id of [...want])
       for (const need of byId(id).needs ?? []) {
@@ -284,7 +284,8 @@ export function resolve(ids, have = []) {
 }
 
 /** Pure — a module's needs as text ("plan-lite or plan-epics"). */
-export const needsText = (m) => (m.needs ?? []).map((n) => (Array.isArray(n) ? n.join(' or ') : n)).join(', ');
+export const needsText = (m) =>
+  (m.needs ?? []).map((n) => (Array.isArray(n) ? n.join(' or ') : n)).join(', ');
 
 /** Pure — what a module writes (its files, or the file its command writes). */
 export function writesOf(m) {
@@ -306,7 +307,10 @@ export function doctor(ordered, { has, agentDoc = '' }) {
     for (const f of writesOf(m))
       if (!has(f)) out.push({ id, problem: `${f} is missing: frijoles-kit add ${id}` });
     if ((m.links ?? []).length && !agentDoc) {
-      out.push({ id, problem: 'ordered, but there is no AGENTS.md to link it from: frijoles-kit add agent-doc' });
+      out.push({
+        id,
+        problem: 'ordered, but there is no AGENTS.md to link it from: frijoles-kit add agent-doc',
+      });
       continue;
     }
     for (const l of m.links ?? [])
