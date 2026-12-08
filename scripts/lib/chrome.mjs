@@ -1,16 +1,16 @@
 // chrome.mjs — a local Chrome or Chromium, used when it is there (artifacts-in-the-kit D6).
 //
 // The kit has zero dependencies, so there is no Playwright to drive. `artifact publish` looks for a browser the
-// maker already has and runs it headless twice: once to measure the page at phone width (a 375 px iframe in a probe
-// page, read back through --dump-dom; the method proven on the hub on 2026-12-07) and once to take a thumbnail.
+// maker already has and runs it headless twice: once to measure the page at phone width (the page in a 375 px srcdoc
+// iframe of a probe page, read back through --dump-dom; Chrome's normal web security, no relaxing flags) and once to take a thumbnail.
 // No browser is a warning, never a failure. The runner is injected so tests never spawn one.
 //
 // Zero deps.
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { delimiter, join, resolve } from 'node:path';
+import { delimiter, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const MAC_BUNDLES = [
@@ -55,10 +55,16 @@ export function runBrowser(bin, args) {
   };
 }
 
-/** Pure — the probe page: loads `fileUrl` in a 375 px iframe and writes the measurement into its <title>. */
-export function probePage(fileUrl) {
+/**
+ * Pure — the probe page: `html` (the artifact) in a 375 px iframe through `srcdoc`, with a <base> at its folder so its
+ * relative assets resolve. A srcdoc frame shares the probe's origin, so the probe can measure it with Chrome's normal
+ * web security (no --disable-web-security, no --allow-file-access-from-files). The verdict goes into <title>.
+ */
+export function probePage(html, baseHref) {
+  const base = `<base href="${String(baseHref).replace(/[&"<>]/g, (c) => `&#${c.charCodeAt(0)};`)}">`;
+  const doc = JSON.stringify(base + html).replace(/</g, '\\u003c');
   return `<!doctype html><meta charset="utf-8"><body style="margin:0">
-<iframe id="f" src="${fileUrl}" style="width:375px;height:2400px;border:0"></iframe>
+<iframe id="f" style="width:375px;height:2400px;border:0"></iframe>
 <script>
 f.onload = () => {
   try {
@@ -66,6 +72,7 @@ f.onload = () => {
     document.title = 'GFW=' + d.scrollWidth + ' GFC=' + d.clientWidth;
   } catch (e) { document.title = 'GFERR=' + e.message; }
 };
+f.srcdoc = ${doc};
 </script></body>`;
 }
 
@@ -85,11 +92,10 @@ export function parseProbe(dom) {
 export function measureOverflow(bin, file, { run = runBrowser } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'gf-probe-'));
   try {
+    const page = resolve(file);
     const probe = join(dir, 'probe.html');
-    writeFileSync(probe, probePage(pathToFileURL(resolve(file)).href));
+    writeFileSync(probe, probePage(readFileSync(page, 'utf8'), pathToFileURL(dirname(page) + '/').href));
     const r = run(bin, [
-      '--allow-file-access-from-files',
-      '--disable-web-security',
       `--user-data-dir=${join(dir, 'profile')}`,
       '--virtual-time-budget=5000',
       '--dump-dom',

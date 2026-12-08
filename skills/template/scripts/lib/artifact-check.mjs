@@ -1,9 +1,10 @@
 // artifact-check.mjs — every rule an artifact must pass before it is published (artifacts-in-the-kit D5).
 //
-// A port of the hub's scripts/check.py, verdict for verdict: the card, the entry, the phone viewport, the budgets
+// A port of the hub's scripts/check.py (verdict-identical on the hub as of 2026-12-08, 99 artifacts): the card, the entry, the phone viewport, the budgets
 // (≤ 2 MB of text, ≤ 15 MB of media, warned at 5; images inlined as base64 data: URIs count as media), key-shaped
-// strings, env files, node_modules, loose files and the supersede lineage. The kit is the source of truth; the hub's
-// check.py becomes a pointer to `frijoles-kit artifact check`.
+// strings, env files, node_modules, loose files and the supersede lineage. Two deliberate differences from check.py
+// (D5): a project folder's README.md is not a loose file, and `_private/` is checked as a folder of artifacts (check.py
+// reads it as one artifact missing its card). The kit is the source of truth; the hub's check.py becomes a pointer.
 //
 // Zero deps. Reads the filesystem; everything else is pure.
 
@@ -160,7 +161,14 @@ export function checkProject(dir, project, { archiveDir = null, label = project 
       if (name !== 'README.md') add(rel, { level: 'error', msg: 'loose file; every artifact is a folder' });
       continue;
     }
-    if (name.startsWith('_')) continue; // _private (checked by the caller) and _archive
+    if (name === '_private') {
+      // Private artifacts get every check too, secret scan included (hub or in-repo); lineage stays per folder.
+      const priv = checkProject(p, project, { archiveDir, label: `${label}/_private` });
+      count += priv.count;
+      results.push(...priv.results);
+      continue;
+    }
+    if (name.startsWith('_')) continue; // _archive
     const { card, problems } = checkArtifact(p, { id: name, project });
     count++;
     for (const pr of problems) add(rel, pr);

@@ -100,7 +100,15 @@ test('checkHubDir walks every project folder but skips scripts/, _archive/ and d
 });
 
 test('the browser probe: page shape, verdict parsing, missing browser', () => {
-  assert.match(probePage('file:///x.html'), /width:375px/);
+  const page = probePage('<p>hi</p><script>x("</script>")</script>', 'file:///a/b c/"x"/');
+  assert.match(page, /width:375px/);
+  assert.match(page, /f\.srcdoc = /, 'the artifact is a srcdoc frame: same origin, no relaxed security');
+  assert.doesNotMatch(
+    page.split('f.srcdoc = ')[1],
+    /<\/script>"\)/,
+    'the artifact cannot close the probe script'
+  );
+  assert.match(page, /&#34;x&#34;/, 'the base href is escaped');
   assert.deepEqual(parseProbe('<title>GFW=908 GFC=375</title>'), {
     ok: true,
     width: 908,
@@ -114,4 +122,31 @@ test('the browser probe: page shape, verdict parsing, missing browser', () => {
     findChrome({ env: { PATH: '/usr/bin' }, exists: (p) => p === '/usr/bin/chromium', platform: 'linux' }),
     '/usr/bin/chromium'
   );
+});
+
+test('_private/ is checked as a folder of artifacts, secret scan included (verifier, #477)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'gf-chk-'));
+  make(dir, '2026-12-08-pub');
+  make(
+    join(dir, '_private'),
+    '2026-12-08-secret',
+    {},
+    '<meta name="viewport" content="width=device-width">sk_live_ABCDEFGHIJKLMNOPQRSTUV'
+  );
+  const { text, ok } = formatReport(checkProject(dir, 'p'));
+  assert.equal(ok, false);
+  assert.match(text, /p\/_private\/2026-12-08-secret: key-shaped string/);
+  assert.match(text, /in 2 artifact\(s\)/);
+});
+
+test('measureOverflow runs Chrome without relaxing web security', async () => {
+  const { measureOverflow } = await import('./chrome.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'gf-chk-'));
+  writeFileSync(join(dir, 'index.html'), '<p>x</p>');
+  let seen;
+  const m = measureOverflow('/fake', join(dir, 'index.html'), {
+    run: (_b, args) => ((seen = args), { status: 0, stdout: '<title>GFW=375 GFC=375</title>' }),
+  });
+  assert.equal(m.overflow, 0);
+  assert.ok(!seen.some((a) => /disable-web-security|allow-file-access/.test(a)), seen.join(' '));
 });
