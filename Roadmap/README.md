@@ -607,6 +607,10 @@ independently shippable slice of value.
 
   A source is named only when two disagree (`⚑`). A shipped epic reads ✓ and N of N. The 5-hour line is a meter, to
   the minute. Every colour and glyph is pinned by a test. Interactive walkthrough owed to Daniel.
+- ✅ [The menu: modules and recipes](09-platform-infra/menu-and-recipes/README.md) — **shipped 2026-12-08** (#484, plugin
+  + kit 1.21.0). The framework as modules an agent orders: `frijoles-kit add <module…>` or `add --recipe
+  weekend|site|campaign|ops|game|product` writes only what's missing, links it from AGENTS.md and records the order;
+  `frijoles-kit menu` and `menu doctor` show it and its gaps; `add plan-epics` upgrades a slices plan into seeds.
 - ✅ [Project card](09-platform-infra/project-card/README.md) — **shipped 2026-12-08** (#482, plugin + kit 1.20.0; Tally
   #86, #87). One `gf-project/1` card per project: `frijoles-kit card init|check|publish` writes `project.json` from the
   git remote, Tally's sites.json and TENANTS.md, keeps admin URLs and contacts in a gitignored private file, and
@@ -711,6 +715,9 @@ independently shippable slice of value.
 
 ## Recent highlights
 
+- **2026-12-08**: `menu-and-recipes` **shipped** (quote $15–33 → ≈$9.40). The kit is a menu now, with set recipes. The
+  verifier caught a recipe that reported done when a setting was missing, and a product recipe that added a slices plan
+  to an epics repo.
 - **2026-12-08**: `project-card` **shipped** (quote $8–19 → ≈$18.11). Every project now states its names, URLs, repos,
   tenant and env homes in one card that Tally reads. The verifier caught a check that passed when it couldn't tell if a
   repo was public, and a card that could stay unpublished after a failed push.

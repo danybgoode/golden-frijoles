@@ -24,11 +24,10 @@ _a pitch is waiting at the approval gate._
 
 - [Git & Releases — a PM-legible picture of what the agent shipped (discovery spike)](seeds/git-and-releases-legibility.md) — #17 · 02 Commercial · seed · Spike · risk: Low · appetite S · _docs: status ready_
 
-## Ready (7)
+## Ready (6)
 
 _scaffolded (or a fixed-scope seed), in build order — pull from the top._
 
-- [The menu: modules and recipes](../09-platform-infra/menu-and-recipes/README.md) — #104 · 09 Platform Infra · 0/5 stories · risk: Low · appetite M · _docs: status in-progress_
 - [SEO library, batch 2](../02-commercial/seo-library-batch-2/README.md) — #106 · 02 Commercial · 2/3 stories · risk: Low · appetite S · _docs: status in-progress_
 - [Traffic relaunch](../02-commercial/traffic-relaunch/README.md) — #107 · 02 Commercial · 6/7 stories · risk: High · appetite M · _docs: status in-progress_
 - [Claude Code screensavers, the hook to the rest](../09-platform-infra/screensavers/README.md) — #108 · 09 Platform Infra · 0/6 stories · risk: Low · appetite S · _docs: status in-progress_
@@ -44,11 +43,12 @@ _a work branch is on origin. Not in this committed file: `node scripts/build-ord
 
 _a PR is ready for review, or merged and waiting for its close-out. Not in this committed file: `node scripts/build-order.mjs --live` or the Hub board._
 
-## Shipped (100)
+## Shipped (101)
 
 _merged, deployed and closed._
 
 - [Artifacts in the kit](../09-platform-infra/artifacts-in-the-kit/README.md) — #105 · 09 Platform Infra · 9/9 stories · risk: High · appetite M · _docs: status shipped_
+- [The menu: modules and recipes](../09-platform-infra/menu-and-recipes/README.md) — #104 · 09 Platform Infra · 5/5 stories · risk: Low · appetite M · _docs: status shipped_
 - [Project card](../09-platform-infra/project-card/README.md) — #103 · 09 Platform Infra · 5/5 stories · risk: Low · appetite S · _docs: status shipped_
 - [Off Vercel: production on our own box](../09-platform-infra/off-vercel-hosting/README.md) — #102 · 09 Platform Infra · 6/6 stories · risk: High · appetite M · _docs: status shipped_
 - [Launch: the first landing A/B on goldenfrijoles.com, run on Golden Frijoles](../02-commercial/landing-launch-experiment/README.md) — #101 · 02 Commercial · 24/24 stories · risk: High · appetite L · _docs: status shipped_

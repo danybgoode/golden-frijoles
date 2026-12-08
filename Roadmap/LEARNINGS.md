@@ -2537,3 +2537,9 @@ one-liner + why + date shape.
   remote forever; compare with the upstream (`@{upstream}:<path>`).
 - **A pinned version is part of the release.** The hub's `check.py` pins a kit version; a rule change in the kit is not
   shipped until that pin moves, or every push to the hub fails its own check.
+
+### Ordering from a menu (menu-and-recipes, 2026-12-08)
+- **A needed setting is not success.** Pass a script's exit 7 (GF-NEEDS-SETTING) through and record a step only when it
+  really landed; folding it into "ok" made a recipe report done with its artifacts rule missing.
+- **Model "any one of" needs explicitly.** A hard need from report to plan-lite put a slices plan into epics repos; a
+  dependency met by any of several modules must be written as such.

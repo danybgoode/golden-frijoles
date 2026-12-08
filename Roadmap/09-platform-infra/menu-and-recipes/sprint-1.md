@@ -3,7 +3,7 @@ epic: menu-and-recipes
 sprint: 1
 title: "S1 Modules and add"
 risk: low
-phase: In review
+phase: Shipped
 stories_total: 2
 stories:
   - id: S1.1
@@ -23,7 +23,9 @@ stories:
 ---
 # The menu: modules and recipes — Sprint 1: S1 Modules and add
 
-**Status:** ✅ built, in review
+**Status:** ✅ shipped
+
+**Merged:** https://github.com/danybgoode/golden-frijoles/pull/484 (squash `30d6d11`, 2026-12-08); every story below is in that one commit.
 
 ## Stories
 <!-- One block per story. Thinnest shippable slice first.
@@ -40,12 +42,12 @@ stories:
      Note: the epic README frontmatter `status:` is the AUTHORITATIVE epic status; this ✅ marker only
      feeds the cosmetic per-sprint progress count, so a format slip can't mis-state shipped/not-shipped. -->
 
-### Story 1.1 — The module manifest and the menu
+### Story 1.1 — The module manifest and the menu ✅ (in `30d6d11`)
 **As** an agent adopting a repo, **I want** `frijoles-kit menu` listing every module (what it's for, what it writes, what it needs) and marking what this repo ordered, **so that** it orders on purpose.
 **Acceptance:** menu prints the groups and the ordered modules from golden-frijoles.config.json
 **Risk:** low
 
-### Story 1.2 — add writes a module and records the order
+### Story 1.2 — add writes a module and records the order ✅ (in `30d6d11`)
 **As** an agent, **I want** `frijoles-kit add <module…>`, **so that** a module is one command and the next agent can see it.
 **Acceptance:** add writes only missing files, runs card init / init for command modules, points at the skill for skill modules, and records modules in the config; a second run changes nothing
 **Risk:** low

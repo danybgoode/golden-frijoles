@@ -3,7 +3,7 @@ epic: menu-and-recipes
 sprint: 2
 title: "S2 Recipes, doctor and the upgrade"
 risk: low
-phase: In review
+phase: Shipped
 stories_total: 3
 stories:
   - id: S2.1
@@ -30,7 +30,9 @@ stories:
 ---
 # The menu: modules and recipes — Sprint 2: S2 Recipes, doctor and the upgrade
 
-**Status:** ✅ built, in review
+**Status:** ✅ shipped
+
+**Merged:** https://github.com/danybgoode/golden-frijoles/pull/484 (squash `30d6d11`, 2026-12-08); every story below is in that one commit.
 
 ## Stories
 <!-- One block per story. Thinnest shippable slice first.
@@ -47,17 +49,17 @@ stories:
      Note: the epic README frontmatter `status:` is the AUTHORITATIVE epic status; this ✅ marker only
      feeds the cosmetic per-sprint progress count, so a format slip can't mis-state shipped/not-shipped. -->
 
-### Story 2.1 — Recipes
+### Story 2.1 — Recipes ✅ (in `30d6d11`)
 **As** an agent setting up a repo, **I want** `frijoles-kit add --recipe <name>`, **so that** a project starts from a named set, not a yes/no.
 **Acceptance:** add --recipe weekend writes the base + plan-lite + handoff (+ tally pointer) and records recipe: weekend
 **Risk:** low
 
-### Story 2.2 — menu doctor
+### Story 2.2 — menu doctor ✅ (in `30d6d11`)
 **As** the next agent, **I want** `frijoles-kit menu doctor`, **so that** a module ordered but not wired is named.
 **Acceptance:** doctor names a module whose files are missing or that AGENTS.md never links; exits 1 then
 **Risk:** low
 
-### Story 2.3 — Upgrade plan-lite to plan-epics, and setup asks for a recipe
+### Story 2.3 — Upgrade plan-lite to plan-epics, and setup asks for a recipe ✅ (in `30d6d11`)
 **As** an agent whose project grew, **I want** `frijoles-kit add plan-epics` to turn SLICES.md into seeds, **so that** it upgrades instead of restarting.
 **Acceptance:** add plan-epics writes the Roadmap skeleton and one raw seed per slice, and leaves a pointer in SLICES.md; setup's route table offers the recipes
 **Risk:** low
