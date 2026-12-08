@@ -135,10 +135,10 @@ Env: your Mac with the released kit; `~/dobby/golden-frijoles` (hub configured) 
 
 If any step fails, note the step number + what you saw — that's the bug report.
 
-**Smoke run 2026-12-08 (builder, kit 1.18.0):** 1 ✅ three one-pagers published (hub `4feafbf`, `10e569f`, `d9572fe`) ·
-2 ✅ all three `unchanged`, no commit · 3 ✅ `board-sinks-and-scrumban` sketch, `epic` on its card, pushed `4a2d2f1`; a
+**Smoke run 2026-12-08 (builder, kit 1.18.0):** 1 ✅ three one-pagers published ·
+2 ✅ all three `unchanged`, no commit · 3 ✅ `board-sinks-and-scrumban` sketch, `epic` on its card, pushed to the hub; a
 re-render prints `unchanged` (the first seed tried, `account-from-the-terminal`, has a pre-sketch-specs block that no
 longer parses: unrelated) · 4 ✅ dry-run table, 3 to copy, nothing written · 5 ✅ deck starter, `390 px ok`, pushed
-`4661016`, then archived (`583d334`) · 6 ⏳ owed to Daniel (a fresh agent session in another project). Hub after:
+to the hub, then archived · 6 ⏳ owed to Daniel (a fresh agent session in another project). Hub after:
 kit `artifact check --all` and `check.py` both `ok · 105 artifact(s) · 19 warning(s)`.
 

@@ -131,6 +131,6 @@ If any step fails, note the step number + what you saw — that's the bug report
 
 **Smoke run 2026-12-08 (builder, `npx -y @golden-frijoles/kit@1.18.0`, hub set by `GF_ARTIFACTS_HUB`):** 1 ✅
 `tally/2026-12-08-smoke-test/` · 2 ✅ `ok · 1 artifact(s)` · 3 ✅ starter page readable · 4 ✅ `✓ card ok · 390 px ok ·
-thumb · pushed 79fa670`, thumb.png 14 KB · 5 ✅ on GitHub, `status: current` · 6 ✅ archived and republished (`d0be9a4`),
+thumb · pushed to the hub`, thumb.png 14 KB · 5 ✅ on GitHub, `status: current` · 6 ✅ archived and republished (in the hub),
 status stays `archived`. Step 1's "asks once" was not exercised (the env var answered it).
 
