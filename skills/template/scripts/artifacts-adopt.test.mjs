@@ -1,4 +1,4 @@
-// artifacts-adopt.test.mjs — the adopt port (artifacts-in-the-kit S2.3), on a temp repo shaped like landingdespacho's.
+// artifacts-adopt.test.mjs — the adopt port (artifacts-in-the-kit S2.3), on a temp repo shaped like a real campaign folder.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';

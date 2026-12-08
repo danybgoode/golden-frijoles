@@ -7,12 +7,12 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } fro
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { cmdNew, cmdPublish, fillTemplate, main, parseArgs } from './artifact.mjs';
+import { cmdNew, cmdPublish, fillTemplate, main, parseArgs, sealedEnv } from './artifact.mjs';
 import { findChrome } from './lib/chrome.mjs';
 
 const g = (cwd, ...rest) => {
   const args = Array.isArray(rest[0]) ? rest[0] : rest;
-  const r = spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8', env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } });
+  const r = spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8', env: { ...sealedEnv(), GIT_CONFIG_GLOBAL: '/dev/null', GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } });
   return { status: r.status ?? 1, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
 };
 
@@ -21,9 +21,10 @@ function setup() {
   const remote = join(base, 'remote.git');
   const hub = join(base, 'hub');
   const proj = join(base, 'proj');
-  spawnSync('git', ['init', '-q', '--bare', '-b', 'main', remote]);
-  spawnSync('git', ['init', '-q', '-b', 'main', hub]);
-  spawnSync('git', ['init', '-q', proj]);
+  const env0 = { env: sealedEnv() }; // never let a hook's GIT_DIR turn these into the real repo
+  spawnSync('git', ['init', '-q', '--bare', '-b', 'main', remote], env0);
+  spawnSync('git', ['init', '-q', '-b', 'main', hub], env0);
+  spawnSync('git', ['init', '-q', proj], env0);
   g(hub, 'commit', '-q', '--allow-empty', '-m', 'init');
   g(hub, 'remote', 'add', 'origin', remote);
   g(hub, 'push', '-q', '-u', 'origin', 'main');

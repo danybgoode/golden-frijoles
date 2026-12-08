@@ -64,8 +64,17 @@ export function gitRepoSlug(root, run = git) {
   return m ? m[1] : null;
 }
 
+// git exports GIT_DIR (and friends) into hooks, and GIT_DIR overrides -C: from a hook, a publish would commit into the
+// wrong repository. Seal them out (the same list as lib/stage-facts.mjs).
+const GIT_ENV_TO_CLEAR = ['GIT_DIR', 'GIT_INDEX_FILE', 'GIT_WORK_TREE', 'GIT_COMMON_DIR', 'GIT_PREFIX'];
+export function sealedEnv(base = process.env) {
+  const env = { ...base };
+  for (const k of GIT_ENV_TO_CLEAR) delete env[k];
+  return env;
+}
+
 function git(cwd, args) {
-  const r = spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
+  const r = spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8', env: sealedEnv() });
   return { status: r.status ?? 1, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
 }
 

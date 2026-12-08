@@ -18,6 +18,7 @@ import { basename, dirname, extname, join, relative, resolve } from 'node:path';
 import { serializeCard } from './lib/artifact-card.mjs';
 import { expandHome, resolveHub } from './lib/artifact-hub.mjs';
 import { isMain } from './lib/is-main.mjs';
+import { sealedEnv } from './artifact.mjs';
 import { projectRoot } from './lib/project-root.mjs';
 
 const MB = 1024 * 1024;
@@ -42,7 +43,7 @@ const TEXT_EXT = new Set(['.html', '.htm', '.md', '.js', '.css', '.json', '.svg'
 const DATA_URI = /data:[a-z0-9/+.-]+;base64,[A-Za-z0-9+/=]+/gi;
 
 function git(repo, args) {
-  const r = spawnSync('git', ['-C', repo, ...args], { encoding: 'utf8', timeout: 20_000 });
+  const r = spawnSync('git', ['-C', repo, ...args], { encoding: 'utf8', timeout: 20_000, env: sealedEnv() });
   return (r.stdout ?? '').trim();
 }
 
