@@ -14,7 +14,15 @@
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -399,10 +407,12 @@ export function publishGenerated(
 
 const PUT_SKIP = new Set(['node_modules', '.git', 'artifact.json', 'thumb.png', 'thumb.webp']);
 
-/** Read `from` (a file, or a folder walked recursively) into { relPath: Buffer }. Dotfiles and node_modules are skipped. */
+/** Read `from` (a file, or a folder walked recursively) into { relPath: Buffer }. Dotfiles, node_modules and symlinks are skipped. */
 export function readFrom(from) {
   const files = {};
-  const st = statSync(from);
+  const st = lstatSync(from);
+  if (st.isSymbolicLink())
+    throw new Error(`--from ${from} is a symlink; point it at the real file or folder`);
   if (st.isFile()) {
     files[basename(from)] = readFileSync(from);
     return files;
@@ -411,8 +421,10 @@ export function readFrom(from) {
     for (const name of readdirSync(dir).sort()) {
       if (name.startsWith('.') || PUT_SKIP.has(name)) continue;
       const p = join(dir, name);
-      if (statSync(p).isDirectory()) walk(p, `${prefix}${name}/`);
-      else files[`${prefix}${name}`] = readFileSync(p);
+      const st = lstatSync(p); // never follow a symlink: it could pull a file from anywhere on disk into the hub
+      if (st.isSymbolicLink()) continue;
+      if (st.isDirectory()) walk(p, `${prefix}${name}/`);
+      else if (st.isFile()) files[`${prefix}${name}`] = readFileSync(p);
     }
   };
   walk(from, '');
@@ -442,7 +454,13 @@ export function cmdPut({ pos, flags }, deps) {
     out.err(`✗ --from ${flags.from}: no such file or folder\n`);
     return { code: 2 };
   }
-  const files = readFrom(from);
+  let files;
+  try {
+    files = readFrom(from);
+  } catch (e) {
+    out.err(`✗ ${e.message}\n`);
+    return { code: 2 };
+  }
   const entry = flags.entry ?? (statSync(from).isFile() ? basename(from) : 'index.html');
   if (!(entry in files)) {
     out.err(`✗ the entry '${entry}' is not among the files from ${flags.from} (pass --entry)\n`);

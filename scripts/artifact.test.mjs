@@ -3,7 +3,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -264,6 +272,8 @@ test("put: a built folder becomes the lineage's current version; unchanged is a 
   writeFileSync(join(build, 'index.html'), `${VPm}<img src="img/a.png">v1`);
   writeFileSync(join(build, 'img', 'a.png'), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 1, 2, 255]));
   writeFileSync(join(build, '.DS_Store'), 'x');
+  writeFileSync(join(proj, 'secret.txt'), 'outside the build');
+  symlinkSync(join(proj, 'secret.txt'), join(build, 'leak.txt'));
   // An adopted snapshot already in the hub, tagged with the lineage: the first put supersedes it.
   mkdirSync(join(hub, 'demo', '2026-12-01-proposal'), { recursive: true });
   writeFileSync(join(hub, 'demo', '2026-12-01-proposal', 'index.html'), `${VPm}old`);
@@ -304,6 +314,7 @@ test("put: a built folder becomes the lineage's current version; unchanged is a 
     'binary kept byte for byte'
   );
   assert.ok(!existsSync(join(dir, '.DS_Store')), 'dotfiles are not copied');
+  assert.ok(!existsSync(join(dir, 'leak.txt')), 'a symlink is never followed into the hub');
   const card = JSON.parse(readFileSync(join(dir, 'artifact.json'), 'utf8'));
   assert.deepEqual(card.supersedes, ['2026-12-01-proposal']);
   assert.deepEqual(card.tags, ['medianoche', 'client', 'generated']);
