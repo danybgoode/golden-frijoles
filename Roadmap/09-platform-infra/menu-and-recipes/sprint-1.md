@@ -3,7 +3,7 @@ epic: menu-and-recipes
 sprint: 1
 title: "S1 Modules and add"
 risk: low
-phase: Shaping
+phase: In review
 stories_total: 2
 stories:
   - id: S1.1
@@ -12,18 +12,18 @@ stories:
     i_want: "`frijoles-kit menu` listing every module (what it's for, what it writes, what it needs) and marking what this repo ordered"
     so_that: "it orders on purpose"
     risk: low
-    status: planned
+    status: done
   - id: S1.2
     title: "add writes a module and records the order"
     as_a: "an agent"
     i_want: "`frijoles-kit add <module…>`"
     so_that: "a module is one command and the next agent can see it"
     risk: low
-    status: planned
+    status: done
 ---
 # The menu: modules and recipes — Sprint 1: S1 Modules and add
 
-**Status:** ⬜ not started
+**Status:** ✅ built, in review
 
 ## Stories
 <!-- One block per story. Thinnest shippable slice first.
@@ -51,8 +51,8 @@ stories:
 **Risk:** low
 
 ## Sprint QA
-- **api spec(s):** <which testable story → which `e2e/*.spec.ts`>
-- **browser smoke owed:** <no · or: yes, to the product owner — name the money/auth step>
+- **api spec(s):** `scripts/add.test.mjs` (7 specs: manifest, recipe, never-overwrite, usage errors, menu + doctor, the upgrade, linkRows) — kit rails, no app spec
+- **browser smoke owed:** no: CLI only; the walkthrough runs on the published kit
 - **deterministic gate:** `tsc --noEmit` + `npm run build` + Playwright `api` green before merge
 
 ## Sprint 1 — Smoke walkthrough (do these in order)

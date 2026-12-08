@@ -3,7 +3,7 @@ epic: menu-and-recipes
 sprint: 2
 title: "S2 Recipes, doctor and the upgrade"
 risk: low
-phase: Shaping
+phase: In review
 stories_total: 3
 stories:
   - id: S2.1
@@ -12,25 +12,25 @@ stories:
     i_want: "`frijoles-kit add --recipe <name>`"
     so_that: "a project starts from a named set, not a yes/no"
     risk: low
-    status: planned
+    status: done
   - id: S2.2
     title: "menu doctor"
     as_a: "the next agent"
     i_want: "`frijoles-kit menu doctor`"
     so_that: "a module ordered but not wired is named"
     risk: low
-    status: planned
+    status: done
   - id: S2.3
     title: "Upgrade plan-lite to plan-epics, and setup asks for a recipe"
     as_a: "an agent whose project grew"
     i_want: "`frijoles-kit add plan-epics` to turn SLICES.md into seeds"
     so_that: "it upgrades instead of restarting"
     risk: low
-    status: planned
+    status: done
 ---
 # The menu: modules and recipes — Sprint 2: S2 Recipes, doctor and the upgrade
 
-**Status:** ⬜ not started
+**Status:** ✅ built, in review
 
 ## Stories
 <!-- One block per story. Thinnest shippable slice first.
@@ -63,8 +63,8 @@ stories:
 **Risk:** low
 
 ## Sprint QA
-- **api spec(s):** <which testable story → which `e2e/*.spec.ts`>
-- **browser smoke owed:** <no · or: yes, to the product owner — name the money/auth step>
+- **api spec(s):** `scripts/add.test.mjs` (7 specs: manifest, recipe, never-overwrite, usage errors, menu + doctor, the upgrade, linkRows) — kit rails, no app spec
+- **browser smoke owed:** no: CLI only; the walkthrough runs on the published kit
 - **deterministic gate:** `tsc --noEmit` + `npm run build` + Playwright `api` green before merge
 
 ## Sprint 2 — Smoke walkthrough (do these in order)
