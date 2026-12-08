@@ -127,6 +127,10 @@ export function validateCard(card, { folder, project } = {}) {
     err(`status '${card.status}' is not one of ${[...STATUSES].sort().join(', ')}`);
   if (!DATE_RE.test(String(card.created ?? ''))) err('created must be YYYY-MM-DD');
   if ('supersedes' in card && !Array.isArray(card.supersedes)) err('supersedes must be a list');
+  else if (Array.isArray(card.supersedes))
+    for (const o of card.supersedes)
+      if (typeof o !== 'string' || !ID_RE.test(o))
+        err(`supersedes '${o}' is not an artifact id (YYYY-MM-DD-slug, never a path)`);
   const tags = Array.isArray(card.tags) ? card.tags : [];
   if (folder && /-v\d+$|-final$/.test(folder) && !tags.includes('adopted')) {
     out.push({

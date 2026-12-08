@@ -49,10 +49,28 @@ export function resolveHub({ root = projectRoot(), env = process.env, get = getK
   const project = String(
     env.GF_ARTIFACTS_PROJECT || get('artifacts.project', { root }) || basename(resolve(root))
   );
-  // A project is ONE folder name inside the hub, never a path out of it.
-  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(project) || project.includes('..'))
-    throw new Error(`artifacts.project '${project}' must be a plain folder name`);
-  return { ...hub, project, root };
+  return { ...hub, project: assertProjectName(project), root };
+}
+
+/** Pure — a project is ONE folder name inside the hub, never a path out of it. Returns the name or throws. */
+export function assertProjectName(project) {
+  const name = String(project ?? '');
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name) || name.includes('..'))
+    throw new Error(`artifacts.project '${name}' must be a plain folder name`);
+  return name;
+}
+
+/**
+ * A hub must already be a git clone before anything is written into it: a checkout whose config names a hub that
+ * is not on this machine fails here, before any folder is created, instead of half-writing one. In-repo mode has
+ * nothing to check. Throws with the fix.
+ */
+export function assertHubReady(hub, { exists = existsSync } = {}) {
+  if (hub.mode === 'hub' && !exists(join(hub.dir, '.git')))
+    throw new Error(
+      `the artifacts hub ${hub.dir} is not a git clone on this machine. Clone the hub there, or point artifacts.hub elsewhere (frijoles-kit config set artifacts.hub <path>)`
+    );
+  return hub;
 }
 
 /** The folder that holds this project's artifacts. In-repo mode has no per-project level: the folder IS the project's. */

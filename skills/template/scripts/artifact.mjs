@@ -20,7 +20,13 @@ import { fileURLToPath } from 'node:url';
 
 import { KIND_NOTES, KINDS, artifactId, localDate, newCard, serializeCard } from './lib/artifact-card.mjs';
 import { checkArtifact, checkHubDir, checkProject, formatReport } from './lib/artifact-check.mjs';
-import { ensurePrivateIgnored, projectDir, resolveHub, ruleLine } from './lib/artifact-hub.mjs';
+import {
+  assertHubReady,
+  ensurePrivateIgnored,
+  projectDir,
+  resolveHub,
+  ruleLine,
+} from './lib/artifact-hub.mjs';
 import { findChrome, measureOverflow, screenshot } from './lib/chrome.mjs';
 import { needSetting } from './lib/config.mjs';
 import { isMain } from './lib/is-main.mjs';
@@ -81,8 +87,14 @@ function git(cwd, args) {
 }
 
 function hubOrAsk({ root, env, out }) {
-  const hub = resolveHub({ root, env });
-  if (hub) return hub;
+  let hub;
+  try {
+    hub = resolveHub({ root, env });
+    if (hub) return assertHubReady(hub);
+  } catch (e) {
+    out.err(`✗ ${e.message}\n`);
+    return false;
+  }
   needSetting('artifacts.hub', { blocking: true, root, write: out.err });
   return null; // needSetting exits; tests pass an exit that does not
 }
@@ -100,7 +112,7 @@ export function cmdNew({ pos, flags }, { root, env, out, now = new Date(), run =
     return { code: 2 };
   }
   const hub = hubOrAsk({ root, env, out });
-  if (!hub) return { code: 7 };
+  if (!hub) return { code: hub === false ? 1 : 7 };
   const dir = projectDir(hub);
   const firstTime = !existsSync(dir);
   mkdirSync(dir, { recursive: true });
@@ -145,20 +157,13 @@ export function cmdNew({ pos, flags }, { root, env, out, now = new Date(), run =
 /** `artifact check`. */
 export function cmdCheck({ pos, flags }, { root, env, out }) {
   const hub = hubOrAsk({ root, env, out });
-  if (!hub) return { code: 7 };
+  if (!hub) return { code: hub === false ? 1 : 7 };
   let report;
   if (flags.all && hub.mode === 'hub') report = checkHubDir(hub.dir);
   else {
     const dir = projectDir(hub);
     const archiveDir = hub.mode === 'hub' ? join(hub.dir, '_archive', hub.project) : join(dir, '_archive');
-    report = checkProject(dir, hub.project, { archiveDir });
-    if (hub.mode === 'in-repo' && existsSync(join(dir, '_private'))) {
-      const p = checkProject(join(dir, '_private'), hub.project, {
-        archiveDir,
-        label: `${hub.project}/_private`,
-      });
-      report = { count: report.count + p.count, results: [...report.results, ...p.results] };
-    }
+    report = checkProject(dir, hub.project, { archiveDir }); // _private/ included
     if (pos.length)
       report = {
         count: pos.length,
@@ -207,7 +212,7 @@ export function cmdPublish(
     return { code: 2 };
   }
   const hub = hubOrAsk({ root, env, out });
-  if (!hub) return { code: 7 };
+  if (!hub) return { code: hub === false ? 1 : 7 };
   const folder = locate(arg, hub);
   if (!folder) {
     out.err(`no artifact '${arg}' in ${projectDir(hub)}\n`);
@@ -325,10 +330,30 @@ export function pushHub({ hub, touched, title, run = git, out }) {
  * otherwise a new folder supersedes it and is published. Returns { code, id?, unchanged? }.
  */
 export function publishGenerated(
-  { hub, kind, title, lineage, files, entry, summary = `${title}.`, epic = null, tags = [] },
+  {
+    hub,
+    kind,
+    title,
+    lineage,
+    files,
+    entry,
+    summary = `${title}.`,
+    epic = null,
+    tags = [],
+    private: priv = false,
+  },
   { root, env = process.env, out, now = new Date(), run = git, ...deps }
 ) {
-  const dir = projectDir(hub);
+  try {
+    assertHubReady(hub);
+  } catch (e) {
+    out.err(`✗ ${e.message}\n`);
+    return { code: 1 };
+  }
+  // In-repo mode, a private generator (the strategy sheets) writes under the gitignored _private/; a hub is private whole.
+  const inPrivate = priv && hub.mode === 'in-repo';
+  if (inPrivate) ensurePrivateIgnored(hub);
+  const dir = inPrivate ? join(projectDir(hub), '_private') : projectDir(hub);
   mkdirSync(dir, { recursive: true });
   const hash = createHash('sha256');
   for (const name of Object.keys(files).sort()) hash.update(`${name}\0${files[name]}\0`);
@@ -386,7 +411,7 @@ export function main(argv, deps = {}) {
   }
   if (sub === 'rule') {
     const hub = hubOrAsk({ root, env, out });
-    if (!hub) return { code: 7 };
+    if (!hub) return { code: hub === false ? 1 : 7 };
     out.log(`${ruleLine(hub)}\n`);
     return { code: 0 };
   }

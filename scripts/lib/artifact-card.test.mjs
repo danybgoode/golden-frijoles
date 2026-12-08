@@ -6,7 +6,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { KINDS, artifactId, newCard, slugify, validateCard } from './artifact-card.mjs';
-import { ensurePrivateIgnored, interpretHub, projectDir, resolveHub, ruleLine } from './artifact-hub.mjs';
+import {
+  assertHubReady,
+  assertProjectName,
+  ensurePrivateIgnored,
+  interpretHub,
+  projectDir,
+  resolveHub,
+  ruleLine,
+} from './artifact-hub.mjs';
 
 test('slugify folds accents, punctuation and length, never empty', () => {
   assert.equal(slugify('Señor Café — v2!'), 'senor-cafe-v2');
@@ -109,5 +117,43 @@ test('the hub never points outside: ../ in-repo paths and path-like project name
   assert.throws(
     () => resolveHub({ root: '/x/r', env: { GF_ARTIFACTS_PROJECT: 'a/b' }, get }),
     /plain folder name/
+  );
+});
+
+test('supersedes entries are artifact ids, never paths into another project (verifier, #477)', () => {
+  const base = newCard({
+    id: '2026-12-08-b',
+    title: 'b',
+    kind: 'report',
+    project: 'p',
+    created: '2026-12-08',
+    entry: 'index.html',
+    summary: 's',
+  });
+  const errs = (supersedes) =>
+    validateCard({ ...base, supersedes }, { folder: '2026-12-08-b', project: 'p' }).filter(
+      (x) => x.level === 'error'
+    );
+  assert.equal(errs(['2026-12-07-a']).length, 0);
+  for (const bad of [['../other/2026-12-07-a'], ['2026-12-07-a/../../x'], [42]])
+    assert.match(
+      errs(bad)
+        .map((x) => x.msg)
+        .join('\n'),
+      /is not an artifact id/,
+      JSON.stringify(bad)
+    );
+});
+
+test('assertProjectName and assertHubReady: one folder name; a hub must be a clone before anything is written', () => {
+  assert.equal(assertProjectName('shop.v2'), 'shop.v2');
+  for (const bad of ['../x', 'a/b', '', '.hidden', 'a..b'])
+    assert.throws(() => assertProjectName(bad), /plain folder name/);
+  const hub = { mode: 'hub', dir: '/nowhere/hub', project: 'p' };
+  assert.throws(() => assertHubReady(hub, { exists: () => false }), /not a git clone/);
+  assert.equal(assertHubReady(hub, { exists: (p) => p === '/nowhere/hub/.git' }), hub);
+  assert.equal(
+    assertHubReady({ mode: 'in-repo', dir: '/r/artifacts' }, { exists: () => false }).mode,
+    'in-repo'
   );
 });
