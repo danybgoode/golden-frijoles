@@ -93,5 +93,9 @@
   },
   "spend": {
     "telemetry": "on"
+  },
+  "artifacts": {
+    "hub": "~/dobby/artifacts",
+    "project": "goldenfrijoles"
   }
 }
