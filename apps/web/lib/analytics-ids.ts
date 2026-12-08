@@ -4,5 +4,5 @@
 
 /** GA4 property for goldenfrijoles.com (Daniel, 2026-10-19). */
 export const GA4_MEASUREMENT_ID = 'G-BWSJJ7JC9X'
-/** Microsoft Clarity project (Daniel, 2026-10-19). */
-export const CLARITY_PROJECT_ID = 'z0boh5dqbe'
+/** Microsoft Clarity project (Daniel, 2026-12-08; replaces z0boh5dqbe, which lived in another account). */
+export const CLARITY_PROJECT_ID = 'zpxmmtg724'
