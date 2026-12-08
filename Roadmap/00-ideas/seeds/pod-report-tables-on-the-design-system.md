@@ -1,3 +1,18 @@
+---
+title: "Pod report evidence tables on the design system"
+slug: pod-report-tables-on-the-design-system
+status: raw
+area: "02"
+type: chore
+appetite: null
+underwritten_by: null
+risk: low
+epic: null
+build_order: null
+updated: 2026-12-01
+intent_ask: proxy
+hypothesis: null
+---
 # Seed · Pod report evidence tables on the design system
 
 **Raised:** 2026-12-01, when the dated deferral on `/hub/[projectSlug]/report` and `/s/[token]` came due and the owner
