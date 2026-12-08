@@ -102,6 +102,7 @@ test('publish: checks, renders, marks current, supersedes, commits only its path
   const files = g(remote, 'log', '--name-only', '--format=', 'main').stdout.split('\n').filter(Boolean);
   assert.ok(files.every((f) => f.startsWith('demo/')), `only demo/ paths pushed, got ${files}`);
   assert.ok(!files.includes('unrelated.txt'));
+  assert.match(g(hub, 'status', '--porcelain', '--', 'unrelated.txt').stdout, /^\?\? unrelated\.txt/, 'never staged either');
   assert.match(g(remote, 'log', '-1', '--format=%s', 'main').stdout, /demo: Checkout v3 \(artifact publish\)/);
 });
 
