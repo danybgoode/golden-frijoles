@@ -9,7 +9,7 @@
 
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { basename, isAbsolute, join, resolve } from 'node:path';
+import { basename, isAbsolute, join, resolve, sep } from 'node:path';
 
 import { getKey } from './config.mjs';
 import { projectRoot } from './project-root.mjs';
@@ -31,7 +31,10 @@ export function interpretHub(raw, { root, home = homedir() } = {}) {
   if (raw === undefined || raw === null || String(raw).trim() === '') return null;
   const value = expandHome(String(raw).trim(), home);
   if (isAbsolute(value)) return { mode: 'hub', dir: resolve(value) };
-  return { mode: 'in-repo', dir: resolve(root, value) };
+  const dir = resolve(root, value);
+  // In-repo mode stays inside the repo: `../outside` would write artifacts somewhere nobody looks.
+  if (dir === resolve(root) || !dir.startsWith(resolve(root) + sep)) throw new Error(`artifacts.hub '${raw}' must be a folder inside this repo, or an absolute path to a hub`);
+  return { mode: 'in-repo', dir };
 }
 
 /**
@@ -43,6 +46,8 @@ export function resolveHub({ root = projectRoot(), env = process.env, get = getK
   const hub = interpretHub(raw, { root, home });
   if (!hub) return null;
   const project = String(env.GF_ARTIFACTS_PROJECT || get('artifacts.project', { root }) || basename(resolve(root)));
+  // A project is ONE folder name inside the hub, never a path out of it.
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(project) || project.includes('..')) throw new Error(`artifacts.project '${project}' must be a plain folder name`);
   return { ...hub, project, root };
 }
 

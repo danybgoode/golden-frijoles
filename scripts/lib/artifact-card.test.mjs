@@ -72,3 +72,11 @@ test('the rule line names where artifacts go and both commands', () => {
   assert.match(line, /artifact new/);
   assert.match(line, /artifact publish/);
 });
+
+test('the hub never points outside: ../ in-repo paths and path-like project names are refused (cross-review)', () => {
+  assert.throws(() => interpretHub('../outside', { root: '/r/repo' }), /inside this repo/);
+  assert.throws(() => interpretHub('.', { root: '/r/repo' }), /inside this repo/);
+  const get = (k) => (k === 'artifacts.hub' ? '/h' : null);
+  assert.throws(() => resolveHub({ root: '/x/r', env: { GF_ARTIFACTS_PROJECT: '../../etc' }, get }), /plain folder name/);
+  assert.throws(() => resolveHub({ root: '/x/r', env: { GF_ARTIFACTS_PROJECT: 'a/b' }, get }), /plain folder name/);
+});
