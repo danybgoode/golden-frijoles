@@ -25,7 +25,7 @@ import {
 import { basename, dirname, extname, join, relative, resolve } from 'node:path';
 
 import { serializeCard } from './lib/artifact-card.mjs';
-import { expandHome, resolveHub } from './lib/artifact-hub.mjs';
+import { assertProjectName, expandHome, resolveHub } from './lib/artifact-hub.mjs';
 import { isMain } from './lib/is-main.mjs';
 import { sealedEnv } from './artifact.mjs';
 import { projectRoot } from './lib/project-root.mjs';
@@ -393,6 +393,12 @@ export function main(
       'artifacts-adopt: no hub. Pass --hub <dir> or set artifacts.hub (frijoles-kit config set artifacts.hub <path>)\n'
     );
     return 7;
+  }
+  try {
+    if (hub.mode === 'hub') assertProjectName(a.project);
+  } catch (e) {
+    err(`artifacts-adopt: ${e.message}\n`);
+    return 2;
   }
   const target = hub.mode === 'hub' ? join(hub.dir, a.project) : hub.dir;
   const taken = new Set(existsSync(target) ? readdirSync(target) : []);

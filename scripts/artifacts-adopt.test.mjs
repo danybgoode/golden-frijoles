@@ -119,3 +119,17 @@ test('--bundle makes a folder one artifact with the named entry; --only keeps ma
   assert.equal(items[0].source, 'references/Audit');
   assert.equal(items[0].entry_file, '00 Hub.html');
 });
+
+test('a path-like --project is refused before anything is copied (verifier, #477: same class as the hub fix)', () => {
+  const repo = fixture();
+  const hub = mkdtempSync(join(tmpdir(), 'gf-adopt-hub-'));
+  let err = '';
+  const code = main([repo, '--project', '../../escaped', '--hub', hub, '--apply'], {
+    out: () => {},
+    err: (s) => (err += s),
+    run: noGit,
+  });
+  assert.equal(code, 2);
+  assert.match(err, /plain folder name/);
+  assert.ok(!existsSync(join(hub, '..', '..', 'escaped')), 'nothing written outside the hub');
+});
