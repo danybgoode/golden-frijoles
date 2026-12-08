@@ -1,7 +1,8 @@
 ---
 status: scaffolded   # AUTHORITATIVE epic status (SSOT) — scaffolded | in-progress | shipped | archived. Set shipped at epic close.
-phase: Shaping       # the executive ladder — Shaping | Locking architecture | Building | Verifying | In review | Shipped.
+phase: Building       # the executive ladder — Shaping | Locking architecture | Building | Verifying | In review | Shipped.
                      # WRITTEN at each cadence event, never inferred. Shipped = merged AND deployed.
+locked_at: "2026-12-08T04:51:34Z"
 slug: artifacts-in-the-kit
 title: "Artifacts in the kit"
 area: 09-platform-infra
@@ -85,6 +86,43 @@ its rules into the kit rather than inventing new ones. Configuration goes throug
 | 2 | S2.3 `artifacts adopt` moves into the kit | low |
 | 2 | S2.4 Ten kind templates, taken from our best | low |
 | 2 | S2.5 The rule in every new project, and the release | high |
+
+## Architecture lock (2026-12-07, verified against live code)
+
+- **D1 · Where the code lives.** Entries `skills/template/scripts/artifact.mjs` (subcommands `new | check | publish`) and
+  `artifacts-adopt.mjs`; pure seams in `template/scripts/lib/`: `artifact-card.mjs` (schema, kinds, statuses, ids, card
+  validation), `artifact-check.mjs` (folder/hub checks), `artifact-hub.mjs` (resolve the hub + project), `chrome.mjs`
+  (find + drive a local browser). Every entry guards `main()` with `isMain`. Zero dependencies (the kit's rule).
+- **D2 · Into the kit.** The kit is built from the skills' `requires_scripts:` (`scripts/build-kit.mjs`, held to the real
+  import closure by `check-skill-scripts.mjs`). `setup` declares `artifact.mjs`, `artifacts-adopt.mjs` and their libs;
+  `strategy` adds the artifact libs for one-pagers; `refine` adds them for `sketch-render --artifact`. Tests run in
+  skills-ci's `template/scripts/*.test.mjs` + `lib/*.test.mjs` glob (no workflow edit).
+- **D3 · Config.** New section `artifacts` in `lib/config.mjs` `SECTIONS`; registry rows `artifacts.hub` (askWhen
+  `first-artifact`, default `null`) and `artifacts.project` (default `null` = the repo folder's name). The question is
+  raised through `needSetting(..., { blocking: true })` (GF-NEEDS-SETTING, exit 7), never a prompt of our own.
+  `GF_ARTIFACTS_HUB` overrides (tests, CI). A relative `hub` (e.g. `artifacts`) is in-repo mode.
+- **D4 · Card.** `gf-artifact/1` exactly as the hub's README; `thumb.png` (Chrome writes PNG; WebP is out of v1) is the
+  thumbnail name; the checker also accepts the hub's existing `thumb.webp`.
+- **D5 · Check parity.** `artifact check` reproduces `check.py`'s verdicts on the 99-artifact hub (same totals, same
+  warnings). The kit becomes the source of truth; `check.py` becomes a pointer only after the release is on npm.
+- **D6 · Browser.** `findChrome` tries `CHROME_PATH`, the macOS bundles (Google Chrome, Chromium, Canary), then
+  `google-chrome`, `google-chrome-stable`, `chromium`, `chromium-browser` on `PATH`. Overflow = a temp probe page with a
+  375 px iframe read through `--headless=new --allow-file-access-from-files --dump-dom` (proven 2026-12-07); thumbnail =
+  `--screenshot` at 1280×960 with `--force-device-scale-factor=0.375`. A runner is injected so CI never spawns a browser.
+- **D7 · Git.** `publish` uses `git -C <hub>` only (Daniel's allow rule is `Bash(git -C /Users/cosmo/dobby/artifacts *)`),
+  adds explicit paths (the artifact folder + superseded cards), never `-A`, never force; `pull --rebase` before, one
+  retry on a rejected push. In-repo mode never runs git.
+- **D8 · Generators.** `one-pagers.mjs` publishes to the hub only when `artifacts.hub` resolves AND no `--out` is passed;
+  lineage key = the sheet's slug, a content hash in the card (`content_sha256`) makes an unchanged re-render a no-op.
+  `sketch-render.mjs` publishes only with `--artifact`.
+- **D9 · Correction: the rule's reach.** `frijoles-kit init` writes only the Roadmap skeleton and a `.prettierignore`
+  block; it never touches AGENTS.md (live code: `SKELETON`, `MERGED` in `init.mjs`). S2.5's "init writes rule #7" is
+  wrong and is corrected: the rule ships in `template/AGENTS.md` as a named rule beside rule 1 (the template numbers only
+  rule 1; 2+ are fill-ins), `setup` routes "make me a mockup/report/deck" to `artifact new` and tells the agent to add the
+  rule line to the project's agent doc, and `artifact new`'s first run prints that line.
+- **D10 · Release.** One plugin + kit release (`plugin.json` + `kit/package.json` bump, CHANGELOG,
+  `plugin-checksums.mjs`, skill adverts). Shipped = the kit version on npm and `npx -y @golden-frijoles/kit@<v> artifact`
+  working from `~/dobby/tally`.
 
 ## Deploy order
 No app deploy: everything ships in one plugin + kit release (S2.5), published to npm by `release.yml` on merge. Sprint 1 and

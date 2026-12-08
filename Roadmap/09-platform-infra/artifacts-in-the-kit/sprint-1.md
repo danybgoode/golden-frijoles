@@ -3,7 +3,7 @@ epic: artifacts-in-the-kit
 sprint: 1
 title: "The commands: config, new, check, publish"
 risk: high
-phase: Shaping
+phase: Building
 stories_total: 4
 stories:
   - id: S1.1
