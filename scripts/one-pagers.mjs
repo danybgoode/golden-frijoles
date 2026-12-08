@@ -34,7 +34,7 @@ import { join, resolve } from 'node:path';
 import { projectRoot } from './lib/project-root.mjs';
 import { ONE_PAGERS_DIR, STRATEGY_DIR, parseFrontmatter, section } from './lib/strategy-files.mjs';
 import { isMain } from './lib/is-main.mjs';
-import { resolveHub } from './lib/artifact-hub.mjs';
+import { assertHubReady, resolveHub } from './lib/artifact-hub.mjs';
 import { publishGenerated } from './artifact.mjs';
 
 /** The persona block's fields, in the order the narrative template lists them under `### Persona`. */
@@ -436,18 +436,24 @@ export function publishSheets(s, { root, hub, deps = {} }) {
   const out = deps.out ?? { log: (t) => process.stdout.write(t), err: (t) => process.stderr.write(t) };
   const lines = [];
   let code = 0;
+  try {
+    assertHubReady(hub); // once, before anything is written (else every sheet would say it)
+  } catch (e) {
+    out.err(`✗ ${e.message}\n`);
+    return 1;
+  }
   for (const [name, render] of Object.entries(SHEETS)) {
     const { html, md } = render(s);
     const title = SHEET_TITLES[name] ?? name;
     const r = publishGenerated(
       { hub, kind: 'one-pager', title, lineage: `one-pager:${name}`, files: { 'index.html': html, [`${name}.md`]: md }, entry: 'index.html',
-        summary: `${title}, rendered from Roadmap/00-strategy by the strategy coach.`, tags: ['strategy'] },
+        summary: `${title}, rendered from Roadmap/00-strategy by the strategy coach.`, tags: ['strategy'], private: true },
       { root, out: { log: () => {}, err: out.err }, ...deps }
     );
     if (r.code !== 0) code = r.code;
     lines.push(r.unchanged ? `${name}: unchanged` : `${name}: ${r.code === 0 ? 'published' : 'FAILED'} ${r.id ?? ''}`.trim());
   }
-  out.log(`one-pagers → ${hub.mode === 'hub' ? `${hub.dir}/${hub.project}` : hub.dir}:\n  ${lines.join('\n  ')}\n`);
+  out.log(`one-pagers → ${hub.mode === 'hub' ? `${hub.dir}/${hub.project}` : `${hub.dir}/_private`}:\n  ${lines.join('\n  ')}\n`);
   return code;
 }
 
