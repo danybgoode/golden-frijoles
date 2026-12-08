@@ -659,8 +659,11 @@ test('build-view-one-story D7: a shipped epic reads shipped on its close-out bra
     assert.ok(lines.includes('  ∑ Stories  ▰│▰▰  3 of 3 done in the epic'), 'never "1 of 3" on a branch whose stories are on main');
     assert.ok(lines.includes('  ◆ Status   Refining ─ Ready ─ Building ─ QA ─ ◉ Shipped'));
     const due = new Date(Date.parse(`${day}T00:00:00Z`) + 30 * 86_400_000);
-    const short = (d) => `${d.getUTCDate()} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()]}`;
     const shippedDay = new Date(`${day}T00:00:00Z`);
+    // shortDay's own rule: the year is printed only when the day is not in `now`'s year — a read
+    // due next January says so, which a same-year `short` cannot express.
+    const short = (d) =>
+      `${d.getUTCDate()} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()]}${d.getUTCFullYear() !== shippedDay.getUTCFullYear() ? ` ${d.getUTCFullYear()}` : ''}`;
     assert.ok(lines.includes(`  ▸ Now      shipped ${short(shippedDay)} · verdict due ${short(due)}`), lines.join('\n'));
     assert.ok(!lines.some((l) => l.startsWith('  ⚑')), 'a close-out branch carries no story commit: nothing disagrees');
     writeFileSync(readme, EPIC_README('Shipped').replace('status: in-progress', 'status: shipped'));

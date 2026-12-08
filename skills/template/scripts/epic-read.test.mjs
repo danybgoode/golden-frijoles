@@ -1,11 +1,34 @@
 // epic-read.test.mjs — the read (result-record S2.1, D8): drafted by the agent, written only on approval.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { draftVerdict, fetchEvidence, main, planRead, runGf } from './epic-read.mjs';
 import { parseDocFrontmatter, validateEpicFrontmatter } from './lib/roadmap-contract.mjs';
+
+// The extract dates `status: shipped` from git, and a doc git has never seen falls back to the
+// wall clock — which would make every read date below drift with the calendar. The fixture commits
+// its README once, dated the same 2026-10-04 the planRead cases use.
+const SHIPPED = '2026-10-04T00:00:00Z';
+// Sealed against GIT_DIR & friends (the git-fixtures-sealed rule): from a linked worktree's hook
+// they point at the real repo and would rewrite it.
+const GIT_ENV_TO_CLEAR = [
+  'GIT_DIR',
+  'GIT_INDEX_FILE',
+  'GIT_WORK_TREE',
+  'GIT_COMMON_DIR',
+  'GIT_OBJECT_DIRECTORY',
+  'GIT_ALTERNATE_OBJECT_DIRECTORIES',
+  'GIT_CEILING_DIRECTORIES',
+  'GIT_PREFIX',
+];
+function sealedEnv(base = process.env) {
+  const env = { ...base };
+  for (const k of GIT_ENV_TO_CLEAR) delete env[k];
+  return env;
+}
 
 const TARGET = {
   target_metric: 'invoices_paid_on_time',
@@ -131,6 +154,18 @@ function fixture(extra) {
       '',
     ].join('\n')
   );
+  const git = (...a) =>
+    execFileSync('git', a, {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      env: { ...sealedEnv(), GIT_AUTHOR_DATE: SHIPPED, GIT_COMMITTER_DATE: SHIPPED },
+    }).trim();
+  git('init', '-q');
+  git('config', 'user.email', 't@t');
+  git('config', 'user.name', 't');
+  git('add', '-A');
+  git('commit', '-qm', 'ship: reminders');
   return { root, readme, done: () => rmSync(root, { recursive: true, force: true }) };
 }
 

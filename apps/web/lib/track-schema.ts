@@ -7,8 +7,8 @@ export const trackEventSchema = z.object({
   userId: z.string().min(1),
   event: z.string().min(1),
   featureId: z.string().min(1).optional(),
-  tags: z.record(z.unknown()).optional().default({}),
-  metadata: z.record(z.unknown()).optional().default({}),
+  tags: z.record(z.string(), z.unknown()).optional().default({}),
+  metadata: z.record(z.string(), z.unknown()).optional().default({}),
 
   // event-destination-router · Story 1.1 — the versioned actor/subject context.
   //

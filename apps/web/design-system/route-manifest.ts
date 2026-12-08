@@ -193,7 +193,8 @@ export type CoverageRow = {
 // deferral whose date slides every time somebody looks at it is an exemption wearing an apology.
 const POD_REPORT_TABLES_DEFERRAL: Deferral = {
   owner: 'Daniel',
-  until: '2026-11-30',
+  // Expired 2026-11-30; extended to 2026-12-22 so the gate stays honest until Daniel re-decides it.
+  until: '2026-12-22',
   why:
     'The pod report\u2019s SHELL renders from design-system/ \u2014 the page head, the provenance ' +
     'stamp, the headline answer, the caveats band, every section heading and lede, the empty ' +

@@ -117,10 +117,10 @@ const owedItemSchema = z.object({
     .nullable(),
   text: z.string().min(1).max(500),
   kind: z.enum(OWED_KINDS, {
-    errorMap: () => ({ message: `owed kind must be one of ${OWED_KINDS.join(' | ')}` }),
+    error: `owed kind must be one of ${OWED_KINDS.join(' | ')}`,
   }),
   category: z.enum(OWED_CATEGORIES, {
-    errorMap: () => ({ message: `owed category must be one of ${OWED_CATEGORIES.join(' | ')}` }),
+    error: `owed category must be one of ${OWED_CATEGORIES.join(' | ')}`,
   }),
   // Where the check was written, repo-relative (a doc or a spec). Rendered as `file:line` and joined onto the pushed repo
   // base, so the same stance as `docPath`: no scheme, no climbing out of the repo.
@@ -220,7 +220,7 @@ const roadmapRowSchema = z
     // guessing which of a row's forty fields was wrong.
     verdict: z
       .enum(ROADMAP_VERDICTS, {
-        errorMap: () => ({ message: `verdict must be one of ${ROADMAP_VERDICTS.join(' | ')}` }),
+        error: `verdict must be one of ${ROADMAP_VERDICTS.join(' | ')}`,
       })
       .nullish(),
     verdict_actual: z.number().finite().nullish(),
@@ -242,7 +242,7 @@ const roadmapRowSchema = z
     flag_note: z.string().max(300).nullish(),
     // grounded-bets D9 — the founder's grounding at Stage 1.5. Nullish so an older pusher stays valid; absent is "never
     // asked" (a Bug, a Chore, or an epic refined before it), never "no".
-    grounded: z.boolean({ invalid_type_error: 'grounded must be true, false or null' }).nullish(),
+    grounded: z.boolean({ error: 'grounded must be true, false or null' }).nullish(),
     grounded_reason: z.string().max(300).nullish(),
     // one-bet-wired D1 — the bet's measurement, nullish so an older pusher stays valid.
     // funnel-truth D13 — `everyone` or a segment key the project defines; an unknown key is accepted here and read as
@@ -261,7 +261,9 @@ const roadmapRowSchema = z
       .regex(/^[A-Za-z0-9_.:$-]{1,200}$/, 'retained_event must be an event name')
       .nullish(),
     retention_days: z
-      .number({ invalid_type_error: 'retention_days must be a number' })
+      .number({
+        error: (iss) => (iss.code === 'invalid_type' ? 'retention_days must be a number' : undefined),
+      })
       .int()
       .min(1)
       .max(90)
@@ -272,7 +274,9 @@ const roadmapRowSchema = z
       .nullish(),
     // satisfied-ask D3 — the score a `satisfaction_rated` answer needs to count as satisfied; null = 4 (the reader's).
     satisfied_min_score: z
-      .number({ invalid_type_error: 'satisfied_min_score must be a number' })
+      .number({
+        error: (iss) => (iss.code === 'invalid_type' ? 'satisfied_min_score must be a number' : undefined),
+      })
       .int('satisfied_min_score must be a whole number from 1 to 5')
       .min(1, 'satisfied_min_score must be a whole number from 1 to 5')
       .max(5, 'satisfied_min_score must be a whole number from 1 to 5')
