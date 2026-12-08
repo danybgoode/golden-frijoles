@@ -1,6 +1,6 @@
 ---
-status: in-progress   # AUTHORITATIVE epic status (SSOT) — scaffolded | in-progress | shipped | archived. Set shipped at epic close.
-phase: In review       # the executive ladder — Shaping | Locking architecture | Building | Verifying | In review | Shipped.
+status: shipped   # AUTHORITATIVE epic status (SSOT) — scaffolded | in-progress | shipped | archived. Set shipped at epic close.
+phase: Shipped       # the executive ladder — Shaping | Locking architecture | Building | Verifying | In review | Shipped.
                      # WRITTEN at each cadence event, never inferred. Shipped = merged AND deployed.
 slug: project-card
 title: "Project card"
@@ -35,6 +35,10 @@ satisfied_min_score: null   # the score (1–5) a satisfaction_rated answer need
 build_order: 103     # integer position in the ONE global build sequence — the SSOT once the epic
                      # exists (the seed's value is only a fallback). Fill it in at the betting
                      # table; plain integers, no "#2a" suffixes. See 00-ideas/README.md → Ordering.
+actual_usd: 18.11
+actual_mtok: 49.2
+actual_models: "claude-opus-5-5 ≈$18.11"
+actual_basis: "this machine · 2026-12-08 · 1 session · prices 2026-10-02"
 ---
 
 # Epic: Project card
@@ -88,6 +92,6 @@ build_order: 103     # integer position in the ONE global build sequence — the
 - [ ] Feature branch deleted; **this README's frontmatter `status: shipped`** (the SSOT — the board & Notion derive from it; run `node scripts/build-order.mjs`)
 
 ## Owed (until done)
-- After npm publishes kit 1.20.0: bump `KIT` in the hub's `scripts/check.py` to 1.20.0 (1.18.0 reads each `project.json` as a loose file) and re-run it clean.
-- aomx#147 merges once its required checks pass.
+- ~~Bump the hub's `check.py` to kit 1.20.0~~ done (af469dc in the hub; `ok · 111 artifact(s)`).
+- ~~aomx#147~~ merged.
 - Admin URLs and contacts: the generator cannot know them; each repo's `project.private.json` + `card publish`.

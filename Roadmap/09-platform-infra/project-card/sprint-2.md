@@ -3,7 +3,7 @@ epic: project-card
 sprint: 2
 title: "S2 Backfill and Tally reads it"
 risk: low
-phase: In review
+phase: Shipped
 stories_total: 2
 stories:
   - id: S2.1
@@ -23,7 +23,9 @@ stories:
 ---
 # Project card — Sprint 2: S2 Backfill and Tally reads it
 
-**Status:** ✅ built, in review
+**Status:** ✅ shipped
+
+**Merged:** https://github.com/danybgoode/golden-frijoles/pull/482 (squash `30d6255`, 2026-12-08); every story below is in that one commit.
 
 ## Stories
 <!-- One block per story. Thinnest shippable slice first.
@@ -36,16 +38,16 @@ stories:
      knows which story is in flight.
      Keep the heading shape `### Story 2.M — <title>` (this is what the status board counts).
      When a story ships, append ✅ + its commit ref to the heading, e.g.
-       ### Story 2.1 — <title> ✅ `abc1234` ✅ `315a996`
+       ### Story 2.1 — <title> ✅ <its commit>
      Note: the epic README frontmatter `status:` is the AUTHORITATIVE epic status; this ✅ marker only
      feeds the cosmetic per-sprint progress count, so a format slip can't mis-state shipped/not-shipped. -->
 
-### Story 2.1 — Backfill: a card for every Tally site ✅ `315a996`
+### Story 2.1 — Backfill: a card for every Tally site ✅ (in `30d6255`)
 **As** the maker, **I want** a card for every project, **so that** Tally's Overview is full on day one.
 **Acceptance:** every Tally site id has <id>/project.json in the hub; repos with a clean tree get project.json committed
 **Risk:** low
 
-### Story 2.2 — Tally serves the card and fills sites.json's identity from it ✅ `tally #86 (9687fe2)`
+### Story 2.2 — Tally serves the card and fills sites.json's identity from it ✅ (in `30d6255`)
 **As** the maker on the phone, **I want** Tally to read each project's card, **so that** the cockpit's Overview has it and sites.json stops disagreeing with the repos.
 **Acceptance:** GET /api/projects/<id>/card returns the card (owner only); scripts/cards-to-sites.py --check reports no drift after a run
 **Risk:** low
