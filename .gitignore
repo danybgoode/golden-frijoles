@@ -87,3 +87,5 @@ __pycache__/
 deploy/oci/*.env
 !deploy/oci/web.env.example
 deploy/oci/.env
+# the project card's private half (admin URLs, contacts)
+project.private.json

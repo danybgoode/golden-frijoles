@@ -1,0 +1,36 @@
+{
+  "schema": "gf-project/1",
+  "id": "goldenfrijoles",
+  "name": "Golden Frijoles",
+  "summary": "A unified growth engine and the Golden Frijoles plugin and kit, built in the open.",
+  "folder": "golden-frijoles",
+  "tenant": "golden-frijoles",
+  "recipe": null,
+  "urls": {
+    "public": [
+      {
+        "label": "Site",
+        "url": "https://goldenfrijoles.com"
+      }
+    ],
+    "admin": []
+  },
+  "repos": [
+    {
+      "repo": "danybgoode/golden-frijoles",
+      "role": "app",
+      "url": "https://github.com/danybgoode/golden-frijoles"
+    }
+  ],
+  "contacts": [],
+  "env": [
+    {
+      "where": "the VM",
+      "note": "deploy/oci/web.env on the VM (0600); only NEXT_PUBLIC_SUPABASE_* are build-time repo variables"
+    },
+    {
+      "where": "GitHub Actions",
+      "note": "repository secrets and variables"
+    }
+  ]
+}
