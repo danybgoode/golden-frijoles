@@ -3,7 +3,7 @@ epic: project-card
 sprint: 2
 title: "S2 Backfill and Tally reads it"
 risk: low
-phase: Shaping
+phase: In review
 stories_total: 2
 stories:
   - id: S2.1
@@ -12,18 +12,18 @@ stories:
     i_want: "a card for every project"
     so_that: "Tally's Overview is full on day one"
     risk: low
-    status: planned
+    status: done
   - id: S2.2
     title: "Tally serves the card and fills sites.json's identity from it"
     as_a: "the maker on the phone"
     i_want: "Tally to read each project's card"
     so_that: "the cockpit's Overview has it and sites.json stops disagreeing with the repos"
     risk: low
-    status: planned
+    status: done
 ---
 # Project card — Sprint 2: S2 Backfill and Tally reads it
 
-**Status:** ⬜ not started
+**Status:** ✅ built, in review
 
 ## Stories
 <!-- One block per story. Thinnest shippable slice first.
@@ -36,16 +36,16 @@ stories:
      knows which story is in flight.
      Keep the heading shape `### Story 2.M — <title>` (this is what the status board counts).
      When a story ships, append ✅ + its commit ref to the heading, e.g.
-       ### Story 2.1 — <title> ✅ `abc1234`
+       ### Story 2.1 — <title> ✅ `abc1234` ✅ `315a996`
      Note: the epic README frontmatter `status:` is the AUTHORITATIVE epic status; this ✅ marker only
      feeds the cosmetic per-sprint progress count, so a format slip can't mis-state shipped/not-shipped. -->
 
-### Story 2.1 — Backfill: a card for every Tally site
+### Story 2.1 — Backfill: a card for every Tally site ✅ `315a996`
 **As** the maker, **I want** a card for every project, **so that** Tally's Overview is full on day one.
 **Acceptance:** every Tally site id has <id>/project.json in the hub; repos with a clean tree get project.json committed
 **Risk:** low
 
-### Story 2.2 — Tally serves the card and fills sites.json's identity from it
+### Story 2.2 — Tally serves the card and fills sites.json's identity from it ✅ `tally #86 (9687fe2)`
 **As** the maker on the phone, **I want** Tally to read each project's card, **so that** the cockpit's Overview has it and sites.json stops disagreeing with the repos.
 **Acceptance:** GET /api/projects/<id>/card returns the card (owner only); scripts/cards-to-sites.py --check reports no drift after a run
 **Risk:** low

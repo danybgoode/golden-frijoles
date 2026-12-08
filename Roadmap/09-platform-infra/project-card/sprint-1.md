@@ -3,7 +3,7 @@ epic: project-card
 sprint: 1
 title: "S1 The card in the kit"
 risk: low
-phase: Shaping
+phase: In review
 stories_total: 3
 stories:
   - id: S1.1
@@ -12,25 +12,25 @@ stories:
     i_want: "a schema and `frijoles-kit card check`"
     so_that: "a card is either valid or says exactly what is wrong"
     risk: low
-    status: planned
+    status: done
   - id: S1.2
     title: "card init generates a card from what the machine knows"
     as_a: "an agent in a repo"
     i_want: "`frijoles-kit card init`"
     so_that: "the first card needs no typing"
     risk: low
-    status: planned
+    status: done
   - id: S1.3
     title: "card publish puts the merged card in the hub"
     as_a: "the maker"
     i_want: "`frijoles-kit card publish`"
     so_that: "Tally reads the card it already syncs"
     risk: low
-    status: planned
+    status: done
 ---
 # Project card — Sprint 1: S1 The card in the kit
 
-**Status:** ⬜ not started
+**Status:** ✅ built, in review
 
 ## Stories
 <!-- One block per story. Thinnest shippable slice first.
@@ -43,21 +43,21 @@ stories:
      knows which story is in flight.
      Keep the heading shape `### Story 1.M — <title>` (this is what the status board counts).
      When a story ships, append ✅ + its commit ref to the heading, e.g.
-       ### Story 1.1 — <title> ✅ `abc1234`
+       ### Story 1.1 — <title> ✅ `abc1234` ✅ `f6afe4e`
      Note: the epic README frontmatter `status:` is the AUTHORITATIVE epic status; this ✅ marker only
      feeds the cosmetic per-sprint progress count, so a format slip can't mis-state shipped/not-shipped. -->
 
-### Story 1.1 — The gf-project/1 schema and card check
+### Story 1.1 — The gf-project/1 schema and card check ✅ `f6afe4e`
 **As** the maker's agent, **I want** a schema and `frijoles-kit card check`, **so that** a card is either valid or says exactly what is wrong.
 **Acceptance:** check names a bad id, a missing name, a key-shaped string, and admin/contacts in a public repo's committed card
 **Risk:** low
 
-### Story 1.2 — card init generates a card from what the machine knows
+### Story 1.2 — card init generates a card from what the machine knows ✅ `c6478ae`
 **As** an agent in a repo, **I want** `frijoles-kit card init`, **so that** the first card needs no typing.
 **Acceptance:** in a repo with a git remote, init writes project.json with id, name, public URL and repo from git + Tally's sites.json + TENANTS; it never overwrites without --force
 **Risk:** low
 
-### Story 1.3 — card publish puts the merged card in the hub
+### Story 1.3 — card publish puts the merged card in the hub ✅ `c6478ae`
 **As** the maker, **I want** `frijoles-kit card publish`, **so that** Tally reads the card it already syncs.
 **Acceptance:** publish merges project.private.json (gitignored) and writes <id>/project.json in the hub, pushing only that path; artifact check accepts it
 **Risk:** low
