@@ -1,0 +1,40 @@
+{
+  "schema": "gf-project/1",
+  "id": "goldenfrijoles",
+  "name": "Golden Frijoles",
+  "summary": "",
+  "folder": "golden-frijoles",
+  "tenant": "golden-frijoles",
+  "recipe": null,
+  "urls": {
+    "public": [
+      {
+        "label": "Site",
+        "url": "https://goldenfrijoles.com"
+      }
+    ],
+    "admin": []
+  },
+  "repos": [
+    {
+      "repo": "danybgoode/golden-frijoles",
+      "role": "app",
+      "url": "https://github.com/danybgoode/golden-frijoles"
+    }
+  ],
+  "contacts": [],
+  "env": [
+    {
+      "where": "the VM",
+      "note": "deploy/oci: the env file beside the tenant"
+    },
+    {
+      "where": "Vercel",
+      "note": "project env"
+    },
+    {
+      "where": "GitHub Actions",
+      "note": "repository secrets and variables"
+    }
+  ]
+}
