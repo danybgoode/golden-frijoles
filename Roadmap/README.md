@@ -607,6 +607,11 @@ independently shippable slice of value.
 
   A source is named only when two disagree (`⚑`). A shipped epic reads ✓ and N of N. The 5-hour line is a meter, to
   the minute. Every colour and glyph is pinned by a test. Interactive walkthrough owed to Daniel.
+- ✅ [Project card](09-platform-infra/project-card/README.md) — **shipped 2026-12-08** (#482, plugin + kit 1.20.0; Tally
+  #86, #87). One `gf-project/1` card per project: `frijoles-kit card init|check|publish` writes `project.json` from the
+  git remote, Tally's sites.json and TENANTS.md, keeps admin URLs and contacts in a gitignored private file, and
+  publishes the merged card to the artifacts hub. All 12 Tally sites have one; Tally's Overview shows it and its
+  sites.json identity follows the cards.
 - ✅ [Artifacts in the kit](09-platform-infra/artifacts-in-the-kit/README.md) — **shipped 2026-12-08** (#476, #477,
   plugin + kit 1.18.0). Rule #7 is in the kit: `frijoles-kit artifact new <kind> "title"` scaffolds a carded artifact
   from one of ten phone-first templates, `artifact check` is the hub's check.py ported, and `artifact publish` checks,
@@ -706,6 +711,9 @@ independently shippable slice of value.
 
 ## Recent highlights
 
+- **2026-12-08**: `project-card` **shipped** (quote $8–19 → ≈$18.11). Every project now states its names, URLs, repos,
+  tenant and env homes in one card that Tally reads. The verifier caught a check that passed when it couldn't tell if a
+  repo was public, and a card that could stay unpublished after a failed push.
 - **2026-12-08**: `artifacts-in-the-kit` **shipped** (quote $15–33 → ≈$31.56). Every artifact an agent makes now has
   one home and one command to put it there. The port was checked against the hub's own scripts on 99 real artifacts;
   the verifier found the path-escape class in two more places and a Chrome flag that let a page read local files.

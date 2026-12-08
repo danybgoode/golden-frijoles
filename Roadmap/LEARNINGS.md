@@ -2529,3 +2529,11 @@ one-liner + why + date shape.
 - **Kit release files go stale in a chain: vendor → checksums → plugin-release.** A change to a template lib the hooks
   vendor (`lib/config*.mjs`) needs `render-hook-vendor`, which changes `SHA256SUMS`, which changes
   `plugin-release.generated.ts`. Run all three, in that order, before pushing.
+
+### Generated facts and pinned pointers (project-card, 2026-12-08)
+- **Detect the link, not the residue.** A generator that read `vercel.json` said Golden Frijoles' env lives on Vercel
+  months after the move off it. Infer a platform from the file that proves a live link (`.vercel/project.json`).
+- **"Unchanged" means the remote has it.** Comparing the working tree let a committed-but-unpushed card stay off the
+  remote forever; compare with the upstream (`@{upstream}:<path>`).
+- **A pinned version is part of the release.** The hub's `check.py` pins a kit version; a rule change in the kit is not
+  shipped until that pin moves, or every push to the hub fails its own check.
