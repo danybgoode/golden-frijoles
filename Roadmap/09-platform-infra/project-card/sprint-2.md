@@ -51,8 +51,8 @@ stories:
 **Risk:** low
 
 ## Sprint QA
-- **api spec(s):** <which testable story → which `e2e/*.spec.ts`>
-- **browser smoke owed:** <no · or: yes, to the product owner — name the money/auth step>
+- **api spec(s):** tally `test/test_library.py` Cards + the owner-only route specs; the backfill itself ran against the real hub (12 cards)
+- **browser smoke owed:** no for the API; the Overview that shows a card is cockpit-ia's, smoked there
 - **deterministic gate:** `tsc --noEmit` + `npm run build` + Playwright `api` green before merge
 
 ## Sprint 2 — Smoke walkthrough (do these in order)

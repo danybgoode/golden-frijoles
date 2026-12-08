@@ -63,8 +63,8 @@ stories:
 **Risk:** low
 
 ## Sprint QA
-- **api spec(s):** <which testable story → which `e2e/*.spec.ts`>
-- **browser smoke owed:** <no · or: yes, to the product owner — name the money/auth step>
+- **api spec(s):** `scripts/card.test.mjs` (8 specs: schema, public/private split, generator, init, publish, fail-closed visibility, stranded card) — kit rails, no app spec
+- **browser smoke owed:** no: CLI only; the sprint's walkthrough runs on the published kit
 - **deterministic gate:** `tsc --noEmit` + `npm run build` + Playwright `api` green before merge
 
 ## Sprint 1 — Smoke walkthrough (do these in order)

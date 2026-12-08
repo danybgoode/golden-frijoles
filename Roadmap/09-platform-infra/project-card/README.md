@@ -86,3 +86,8 @@ build_order: 103     # integer position in the ONE global build sequence — the
       means nothing is served there, so the app runs on its own built-in default). A newly synced flag goes live as written in its file; a sync never switches an existing one. *Verify-only — not a new gate; whether a high-risk epic needs one
       is decided at refining, not here.*
 - [ ] Feature branch deleted; **this README's frontmatter `status: shipped`** (the SSOT — the board & Notion derive from it; run `node scripts/build-order.mjs`)
+
+## Owed (until done)
+- After npm publishes kit 1.20.0: bump `KIT` in the hub's `scripts/check.py` to 1.20.0 (1.18.0 reads each `project.json` as a loose file) and re-run it clean.
+- aomx#147 merges once its required checks pass.
+- Admin URLs and contacts: the generator cannot know them; each repo's `project.private.json` + `card publish`.

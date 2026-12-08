@@ -2,7 +2,7 @@
   "schema": "gf-project/1",
   "id": "goldenfrijoles",
   "name": "Golden Frijoles",
-  "summary": "",
+  "summary": "A unified growth engine and the Golden Frijoles plugin and kit, built in the open.",
   "folder": "golden-frijoles",
   "tenant": "golden-frijoles",
   "recipe": null,
@@ -26,11 +26,7 @@
   "env": [
     {
       "where": "the VM",
-      "note": "deploy/oci: the env file beside the tenant"
-    },
-    {
-      "where": "Vercel",
-      "note": "project env"
+      "note": "deploy/oci/web.env on the VM (0600); only NEXT_PUBLIC_SUPABASE_* are build-time repo variables"
     },
     {
       "where": "GitHub Actions",
