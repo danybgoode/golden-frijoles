@@ -11,7 +11,7 @@ import { join } from 'node:path';
 
 import { getKey } from './lib/config.mjs';
 import { isMain } from './lib/is-main.mjs';
-import { BASE, GROUPS, MODULES, RECIPES, doctor } from './lib/modules.mjs';
+import { BASE, GROUPS, MODULES, RECIPES, doctor, needsText } from './lib/modules.mjs';
 import { projectRoot } from './lib/project-root.mjs';
 
 export function ordered(root) {
@@ -27,7 +27,7 @@ export function renderMenu(have, recipe) {
     for (const m of MODULES.filter((x) => x.group === g)) {
       const mark = have.includes(m.id) ? '✓' : ' ';
       const extra = [
-        m.needs?.length ? `needs ${m.needs.join(', ')}` : '',
+        m.needs?.length ? `needs ${needsText(m)}` : '',
         m.upgrade ? `upgrades to ${m.upgrade}` : '',
       ]
         .filter(Boolean)

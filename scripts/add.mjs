@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 
 import { getKey, setKey } from './lib/config.mjs';
 import { isMain } from './lib/is-main.mjs';
-import { RECIPES, byId, parseSlices, recipeModules, resolve, seedFor, slugOf } from './lib/modules.mjs';
+import { RECIPES, byId, parseSlices, recipeModules, resolve, seedFor, seedSlugs } from './lib/modules.mjs';
 import { projectRoot } from './lib/project-root.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -49,22 +49,27 @@ function writeFiles(root, files) {
   return wrote;
 }
 
-/** The plan-lite → plan-epics upgrade: one raw seed per slice, and a pointer left in SLICES.md. */
+/**
+ * The plan-lite → plan-epics upgrade: one raw seed per slice (a title with no letters becomes `slice-<n>`, a repeated one
+ * `-2`), and a pointer left in SLICES.md, only once every slice has its seed. Returns the paths written.
+ */
 export function upgradeSlices(root, { today = localDay() } = {}) {
   const sp = join(root, 'Roadmap', 'SLICES.md');
   if (!existsSync(sp)) return [];
   const text = readFileSync(sp, 'utf8');
   if (text.includes('<!-- upgraded to epics')) return [];
   const slices = parseSlices(text);
+  if (!slices.length) return [];
   const dir = join(root, 'Roadmap', '00-ideas', 'seeds');
   mkdirSync(dir, { recursive: true });
+  const slugs = seedSlugs(slices);
   const wrote = [];
-  for (const s of slices) {
-    const rel = join('Roadmap', '00-ideas', 'seeds', `${slugOf(s.title)}.md`);
-    if (existsSync(join(root, rel))) continue;
-    writeFileSync(join(root, rel), seedFor(s, today));
+  slices.forEach((s, k) => {
+    const rel = join('Roadmap', '00-ideas', 'seeds', `${slugs[k]}.md`);
+    if (existsSync(join(root, rel))) return; // a seed of that name is already there: keep it
+    writeFileSync(join(root, rel), seedFor(s, today, slugs[k]));
     wrote.push(rel);
-  }
+  });
   appendFileSync(
     sp,
     `\n<!-- upgraded to epics ${today}: each slice above is now a raw seed in Roadmap/00-ideas/seeds/ (refine takes it from there). -->\n`
@@ -83,9 +88,18 @@ export function linkRows(doc, rows) {
   const at = doc.search(/^## Read first\s*$/m);
   if (at >= 0) {
     const after = doc.slice(at).split('\n');
-    let i = 1;
-    while (i < after.length && (after[i].trim() === '' || !after[i].startsWith('|'))) i++;
-    while (i < after.length && after[i].startsWith('|')) i++;
+    // The section ends at the next heading: never write into another section's table.
+    let stop = after.findIndex((l, k) => k > 0 && /^#{1,6} /.test(l));
+    if (stop < 0) stop = after.length;
+    const first = after.findIndex((l, k) => k > 0 && k < stop && l.startsWith('|'));
+    let i;
+    if (first < 0) {
+      i = 1; // no table yet under the heading: start one right below it
+      lines.unshift('| File | Why |', '|---|---|');
+    } else {
+      i = first;
+      while (i < stop && after[i].startsWith('|')) i++;
+    }
     after.splice(i, 0, ...lines);
     return doc.slice(0, at) + after.join('\n');
   }
@@ -125,7 +139,7 @@ export function addModule(m, root, run = runScript) {
       return { lines: [`= card: already there`], ok: true };
     if (m.id === 'plan-epics') {
       const r = run('init', [], root);
-      const seeds = upgradeSlices(root);
+      const seeds = r.status === 0 ? upgradeSlices(root) : [];
       lines.push(
         `${r.status === 0 ? '+' : '✗'} plan-epics: the Roadmap skeleton${seeds.length ? `; ${seeds.length} slice(s) → raw seeds (${seeds.join(', ')})` : ''}`
       );
@@ -134,11 +148,14 @@ export function addModule(m, root, run = runScript) {
     const r = run(name, args, root);
     if (m.id === 'artifacts') {
       // `artifact rule` prints the line for the agent doc; it goes into AGENTS.md once.
+      if (r.status === 7) {
+        // A setting is needed (artifacts.hub): the GF-NEEDS-SETTING line goes out as is, and add exits 7 so the agent
+        // asks, saves the answer and runs add again. The module is not recorded until its rule is written.
+        const need = `${r.stdout}${r.stderr}`.split('\n').find((l) => l.startsWith('GF-NEEDS-SETTING')) ?? '';
+        return { lines: [`! artifacts: needs a setting first`], ok: false, needsSetting: need };
+      }
       if (r.status !== 0)
-        return {
-          lines: [`! artifacts: ${(r.stderr || r.stdout).trim().split('\n').pop()}`],
-          ok: r.status === 7,
-        };
+        return { lines: [`✗ artifacts: ${(r.stderr || r.stdout).trim().split('\n').pop()}`], ok: false };
       const rule = r.stdout.trim();
       const ap = join(root, 'AGENTS.md');
       const doc = existsSync(ap) ? readFileSync(ap, 'utf8') : '';
@@ -159,6 +176,11 @@ export function main(argv, deps = {}) {
   const out = deps.out ?? { log: (s) => process.stdout.write(s), err: (s) => process.stderr.write(s) };
   const root = deps.root ?? projectRoot();
   const run = deps.run ?? runScript;
+  const bad = argv.filter((a) => a.startsWith('--') && a !== '--recipe');
+  if (bad.length) {
+    out.err(`unknown option ${bad.join(', ')}\n${USAGE}\n`);
+    return { code: 2 };
+  }
   const i = argv.indexOf('--recipe');
   const recipe = i >= 0 ? argv[i + 1] : null;
   const names = argv.filter((a, j) => !a.startsWith('--') && !(i >= 0 && j === i + 1));
@@ -171,24 +193,32 @@ export function main(argv, deps = {}) {
     out.err(`${USAGE}\n`);
     return { code: 2 };
   }
-  const { modules, unknown } = resolve(asked);
+  const had0 = getKey('menu.modules', { root });
+  const { modules, unknown } = resolve(asked, Array.isArray(had0) ? had0 : []);
   if (unknown.length) {
     out.err(`not on the menu: ${unknown.join(', ')} (frijoles-kit menu lists them)\n`);
     return { code: 2 };
   }
   let ok = true;
+  const done = [];
+  let needsSetting = '';
   for (const id of modules) {
     const r = addModule(byId(id), root, run);
     ok &&= r.ok;
     out.log(`${r.lines.join('\n')}\n`);
+    if (r.needsSetting !== undefined) needsSetting ||= r.needsSetting || 'GF-NEEDS-SETTING';
+    else done.push(id);
   }
-  const had = getKey('menu.modules', { root }) ?? [];
-  const ordered = [...new Set([...(Array.isArray(had) ? had : []), ...modules])];
+  const ordered = [...new Set([...(Array.isArray(had0) ? had0 : []), ...done])];
   setKey('menu.modules', ordered, { root });
   if (recipe) setKey('menu.recipe', recipe, { root });
   out.log(
     `recorded in golden-frijoles.config.json → menu${recipe ? `: recipe ${recipe},` : ':'} ${ordered.length} module(s). Check it: frijoles-kit menu doctor\n`
   );
+  if (needsSetting) {
+    out.err(`${needsSetting}\n`);
+    return { code: 7 };
+  }
   return { code: ok ? 0 : 1 };
 }
 

@@ -15,6 +15,7 @@ import {
   parseSlices,
   recipeModules,
   resolve,
+  seedSlugs,
   slugOf,
 } from './lib/modules.mjs';
 
@@ -82,7 +83,7 @@ test('add --recipe weekend: the base and the recipe, linked from AGENTS.md, reco
     assert.ok(existsSync(join(root, f)), f);
   assert.equal(readFileSync(join(root, 'CLAUDE.md'), 'utf8'), '@AGENTS.md\n');
   const doc = readFileSync(join(root, 'AGENTS.md'), 'utf8');
-  assert.match(doc, /\| `SLICES\.md` \|/);
+  assert.match(doc, /\| `Roadmap\/SLICES\.md` \|/);
   assert.match(doc, /\| `PROGRESS\.md` \|/);
   assert.match(doc, /frijoles-kit artifact new/);
   assert.deepEqual(config(root).menu, {
@@ -160,11 +161,66 @@ test('the upgrade: each slice becomes a raw seed, a pointer is left, and the tem
 
 test('linkRows: rows go into the Read first table, or a new section when there is none', () => {
   const doc = '# A\n\n## Read first\n| File | Why |\n|---|---|\n| `x` | y |\n\n## Rules\n';
-  const out = linkRows(doc, [['Slices', 'SLICES.md', 'the plan']]);
-  assert.match(out, /\| `x` \| y \|\n\| `SLICES\.md` \| the plan \|\n\n## Rules/);
-  assert.equal(linkRows(out, [['Slices', 'SLICES.md', 'the plan']]), out);
+  const out = linkRows(doc, [['Slices', 'Roadmap/SLICES.md', 'the plan']]);
+  assert.match(out, /\| `x` \| y \|\n\| `Roadmap\/SLICES\.md` \| the plan \|\n\n## Rules/);
+  assert.equal(linkRows(out, [['Slices', 'Roadmap/SLICES.md', 'the plan']]), out);
+  // A Read first section with no table never writes into the next section's table (verifier, #484).
+  const prose = '## Read first\nStart with the README.\n\n## Rules\n| Rule | Why |\n|---|---|\n| r | w |\n';
+  const fixed = linkRows(prose, [['Decisions', 'DECISIONS.md', 'why']]);
+  assert.match(fixed.split('## Rules')[0], /`DECISIONS\.md`/);
+  assert.doesNotMatch(fixed.split('## Rules')[1], /DECISIONS/);
   assert.match(
     linkRows('# A\n', [['H', 'PROGRESS.md', 'next']]),
     /## Read first\n\| File \| Why \|\n\|---\|---\|\n\| `PROGRESS\.md` \| next \|/
   );
+});
+
+test('a needed setting stops add with exit 7 and the setting line, and the module is not recorded (verifier, #484)', () => {
+  const root = repo();
+  const run = (name, args, r) => {
+    if (name === 'artifact')
+      return { status: 7, stdout: 'GF-NEEDS-SETTING {"key":"artifacts.hub"}\n', stderr: '' };
+    return fakeRun([])(name, args, r);
+  };
+  const o = sink();
+  assert.equal(add(['artifacts'], { root, out: o, run }).code, 7);
+  assert.match(o.errText, /^GF-NEEDS-SETTING \{"key":"artifacts\.hub"\}/m);
+  assert.deepEqual(config(root).menu.modules, ['agent-doc'], 'artifacts waits for its rule');
+  assert.match(
+    doctor(['artifacts'], { has: () => true, agentDoc: '# A\n' })[0].problem,
+    /never mentions frijoles-kit artifact new/
+  );
+});
+
+test('any-of needs: product orders epics without a slices plan; learnings rides on retros (verifier, #484)', () => {
+  const product = resolve(recipeModules('product')).modules;
+  assert.ok(product.includes('plan-epics') && !product.includes('plan-lite'), product.join(','));
+  assert.deepEqual(resolve(['learnings', 'retros']).modules, ['retros', 'learnings']);
+  assert.deepEqual(
+    resolve(['report']).modules,
+    ['plan-lite', 'report'],
+    'alone, report brings the lighter plan'
+  );
+  assert.deepEqual(
+    resolve(['report'], ['plan-epics']).modules,
+    ['report'],
+    'an epics repo is not given slices'
+  );
+});
+
+test('seed slugs: a title with no letters and a repeated title still get their own seed (verifier, #484)', () => {
+  assert.deepEqual(
+    seedSlugs([
+      { n: 3, title: '日本語' },
+      { n: 4, title: 'Search' },
+      { n: 5, title: 'search' },
+    ]),
+    ['slice-3', 'search', 'search-2']
+  );
+});
+
+test('add rejects an unknown option instead of acting on it (verifier, #484)', () => {
+  const root = repo();
+  assert.equal(add(['decisions', '--dry-run'], { root, out: sink(), run: fakeRun([]) }).code, 2);
+  assert.ok(!existsSync(join(root, 'DECISIONS.md')));
 });

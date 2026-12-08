@@ -96,6 +96,8 @@ export const MODULES = Object.freeze([
     for: 'the rule that every mockup, report or deck goes to the artifacts hub with a card',
     run: ['artifact', 'rule'],
     writes: [],
+    needs: ['agent-doc'],
+    links: ['frijoles-kit artifact new'],
     base: true,
   },
   {
@@ -105,7 +107,7 @@ export const MODULES = Object.freeze([
     for: 'one SLICES.md: goal · inputs · deliverables · acceptance per slice, plus a status line',
     files: { 'Roadmap/SLICES.md': SLICES },
     upgrade: 'plan-epics',
-    links: ['SLICES.md'],
+    links: ['Roadmap/SLICES.md'],
   },
   {
     id: 'plan-epics',
@@ -162,7 +164,7 @@ export const MODULES = Object.freeze([
     label: 'Learnings',
     for: 'LEARNINGS.md promoted from retros at epic close',
     skill: 'refine (epic close promotes to Roadmap/LEARNINGS.md)',
-    needs: ['plan-epics'],
+    needs: [['retros', 'plan-epics']], // retros or epics
   },
   {
     id: 'handoff',
@@ -218,7 +220,7 @@ export const MODULES = Object.freeze([
     label: 'Report',
     for: 'standup, weekly recap, the PMO packet to Telegram/Slack',
     skill: 'report',
-    needs: ['plan-lite'],
+    needs: [['plan-lite', 'plan-epics']], // any one plan
   },
 ]);
 
@@ -258,20 +260,31 @@ export function recipeModules(name) {
   return [...new Set([...BASE, ...r.modules])];
 }
 
-/** Pure — modules plus everything they need, in menu order. Unknown ids are returned in `unknown`. */
-export function resolve(ids) {
+/**
+ * Pure — modules plus everything they need, in menu order. A need is an id, or a list meaning "any one of these": it is
+ * met by whichever is already ordered (so `product`'s plan-epics satisfies report, and no slices plan is added), else
+ * by the first. `have` = modules this repo already ordered. Unknown ids are returned in `unknown`.
+ */
+export function resolve(ids, have = []) {
   const want = new Set();
   const unknown = [];
-  const visit = (id) => {
-    const m = byId(id);
-    if (!m) return unknown.push(id);
-    if (want.has(id)) return;
-    want.add(id);
-    for (const n of m.needs ?? []) visit(n);
-  };
-  ids.forEach(visit);
+  for (const id of ids) (byId(id) ? want.add(id) : unknown.push(id));
+  const met = (n) => want.has(n) || have.includes(n);
+  for (let changed = true; changed; ) {
+    changed = false;
+    for (const id of [...want])
+      for (const need of byId(id).needs ?? []) {
+        const options = Array.isArray(need) ? need : [need];
+        if (options.some(met)) continue;
+        want.add(options[0]);
+        changed = true;
+      }
+  }
   return { modules: MODULES.filter((m) => want.has(m.id)).map((m) => m.id), unknown };
 }
+
+/** Pure — a module's needs as text ("plan-lite or plan-epics"). */
+export const needsText = (m) => (m.needs ?? []).map((n) => (Array.isArray(n) ? n.join(' or ') : n)).join(', ');
 
 /** Pure — what a module writes (its files, or the file its command writes). */
 export function writesOf(m) {
@@ -292,8 +305,12 @@ export function doctor(ordered, { has, agentDoc = '' }) {
     }
     for (const f of writesOf(m))
       if (!has(f)) out.push({ id, problem: `${f} is missing: frijoles-kit add ${id}` });
+    if ((m.links ?? []).length && !agentDoc) {
+      out.push({ id, problem: 'ordered, but there is no AGENTS.md to link it from: frijoles-kit add agent-doc' });
+      continue;
+    }
     for (const l of m.links ?? [])
-      if (agentDoc && !agentDoc.includes(l))
+      if (!agentDoc.includes(l))
         out.push({
           id,
           problem: `ordered, but AGENTS.md never mentions ${l}: link it so the next agent reads it`,
@@ -325,11 +342,23 @@ export function slugOf(title) {
     .slice(0, 60);
 }
 
+/** Pure — a seed slug for each slice: its title's slug, `slice-<n>` when that is empty, `-2`, `-3`… on a collision. */
+export function seedSlugs(slices, taken = new Set()) {
+  const used = new Set(taken);
+  return slices.map((s) => {
+    const base = slugOf(s.title) || `slice-${s.n}`;
+    let slug = base;
+    for (let k = 2; used.has(slug); k++) slug = `${base}-${k}`;
+    used.add(slug);
+    return slug;
+  });
+}
+
 /** Pure — a raw seed for one slice (the upgrade from plan-lite to plan-epics). */
-export function seedFor(slice, today) {
+export function seedFor(slice, today, slug = slugOf(slice.title) || `slice-${slice.n}`) {
   return `---
 title: ${JSON.stringify(slice.title)}
-slug: ${slugOf(slice.title)}
+slug: ${slug}
 status: raw
 type: feature
 risk: low
