@@ -12,7 +12,17 @@ import { findChrome } from './lib/chrome.mjs';
 
 const g = (cwd, ...rest) => {
   const args = Array.isArray(rest[0]) ? rest[0] : rest;
-  const r = spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8', env: { ...sealedEnv(), GIT_CONFIG_GLOBAL: '/dev/null', GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } });
+  const r = spawnSync('git', ['-C', cwd, ...args], {
+    encoding: 'utf8',
+    env: {
+      ...sealedEnv(),
+      GIT_CONFIG_GLOBAL: '/dev/null',
+      GIT_AUTHOR_NAME: 't',
+      GIT_AUTHOR_EMAIL: 't@t',
+      GIT_COMMITTER_NAME: 't',
+      GIT_COMMITTER_EMAIL: 't@t',
+    },
+  });
   return { status: r.status ?? 1, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
 };
 
@@ -37,15 +47,25 @@ const sink = () => {
   o.err = (s) => (o.errText += s);
   return o;
 };
-const okBrowser = { chrome: '/fake/chrome', measure: () => ({ ok: true, width: 360, client: 360, overflow: 0 }), shot: (_b, _f, out) => (writeFileSync(out, 'png'), { ok: true }) };
+const okBrowser = {
+  chrome: '/fake/chrome',
+  measure: () => ({ ok: true, width: 360, client: 360, overflow: 0 }),
+  shot: (_b, _f, out) => (writeFileSync(out, 'png'), { ok: true }),
+};
 
 test('parseArgs splits flags and positionals; booleans take no value', () => {
-  assert.deepEqual(parseArgs(['mockup', 'A', 'b', '--epic', 'x', '--no-push']), { pos: ['mockup', 'A', 'b'], flags: { epic: 'x', 'no-push': true } });
+  assert.deepEqual(parseArgs(['mockup', 'A', 'b', '--epic', 'x', '--no-push']), {
+    pos: ['mockup', 'A', 'b'],
+    flags: { epic: 'x', 'no-push': true },
+  });
   assert.deepEqual(parseArgs(['--summary=hi there']).flags, { summary: 'hi there' });
 });
 
 test('fillTemplate escapes HTML in the values', () => {
-  assert.equal(fillTemplate('<h1>{{TITLE}}</h1>{{DATE}}', { title: 'A <b> & "c"', date: '2026-12-08' }), '<h1>A &lt;b&gt; &amp; &quot;c&quot;</h1>2026-12-08');
+  assert.equal(
+    fillTemplate('<h1>{{TITLE}}</h1>{{DATE}}', { title: 'A <b> & "c"', date: '2026-12-08' }),
+    '<h1>A &lt;b&gt; &amp; &quot;c&quot;</h1>2026-12-08'
+  );
 });
 
 test('new: creates <project>/<date-slug>/ with a draft card and the kind template; a second gets -2', () => {
@@ -71,12 +91,26 @@ test('new: an unknown kind lists the ten and exits 2', () => {
   const { proj, env } = setup();
   const o = sink();
   assert.equal(cmdNew(parseArgs(['poster', 'x']), { root: proj, env, out: o }).code, 2);
-  assert.match(o.errText, /report, prototype, mockup, deck, one-pager, sketch, creative, brand, release, kickoff/);
+  assert.match(
+    o.errText,
+    /report, prototype, mockup, deck, one-pager, sketch, creative, brand, release, kickoff/
+  );
 });
 
 test('every kind template passes check with no warnings', () => {
   const { proj, env } = setup();
-  for (const kind of ['report', 'prototype', 'mockup', 'deck', 'one-pager', 'sketch', 'creative', 'brand', 'release', 'kickoff']) {
+  for (const kind of [
+    'report',
+    'prototype',
+    'mockup',
+    'deck',
+    'one-pager',
+    'sketch',
+    'creative',
+    'brand',
+    'release',
+    'kickoff',
+  ]) {
     cmdNew(parseArgs([kind, `A ${kind}`]), { root: proj, env, out: sink(), run: g });
   }
   const o = sink();
@@ -93,24 +127,48 @@ test('publish: checks, renders, marks current, supersedes, commits only its path
   assert.equal(p1.code, 0);
   assert.deepEqual(p1.steps, ['card ok', '390 px ok', 'thumb']);
   assert.ok(existsSync(join(hub, 'demo', a.id, 'thumb.png')));
-  const b = cmdNew(parseArgs(['mockup', 'Checkout v3', '--supersedes', a.id]), { root: proj, env, out: sink(), now, run: g });
+  const b = cmdNew(parseArgs(['mockup', 'Checkout v3', '--supersedes', a.id]), {
+    root: proj,
+    env,
+    out: sink(),
+    now,
+    run: g,
+  });
   const p2 = cmdPublish(parseArgs([b.id]), { root: proj, env, out: sink(), now, run: g, ...okBrowser });
   assert.equal(p2.code, 0);
   const statusOf = (id) => JSON.parse(readFileSync(join(hub, 'demo', id, 'artifact.json'), 'utf8')).status;
   assert.equal(statusOf(a.id), 'superseded');
   assert.equal(statusOf(b.id), 'current');
   const files = g(remote, 'log', '--name-only', '--format=', 'main').stdout.split('\n').filter(Boolean);
-  assert.ok(files.every((f) => f.startsWith('demo/')), `only demo/ paths pushed, got ${files}`);
+  assert.ok(
+    files.every((f) => f.startsWith('demo/')),
+    `only demo/ paths pushed, got ${files}`
+  );
   assert.ok(!files.includes('unrelated.txt'));
-  assert.match(g(hub, 'status', '--porcelain', '--', 'unrelated.txt').stdout, /^\?\? unrelated\.txt/, 'never staged either');
-  assert.match(g(remote, 'log', '-1', '--format=%s', 'main').stdout, /demo: Checkout v3 \(artifact publish\)/);
+  assert.match(
+    g(hub, 'status', '--porcelain', '--', 'unrelated.txt').stdout,
+    /^\?\? unrelated\.txt/,
+    'never staged either'
+  );
+  assert.match(
+    g(remote, 'log', '-1', '--format=%s', 'main').stdout,
+    /demo: Checkout v3 \(artifact publish\)/
+  );
 });
 
 test('publish: an overflowing page is refused with its width', () => {
   const { proj, env } = setup();
   const a = cmdNew(parseArgs(['report', 'Wide']), { root: proj, env, out: sink(), run: g });
   const o = sink();
-  const r = cmdPublish(parseArgs([a.id]), { root: proj, env, out: o, run: g, chrome: '/fake', measure: () => ({ ok: true, width: 640, client: 360, overflow: 280 }), shot: okBrowser.shot });
+  const r = cmdPublish(parseArgs([a.id]), {
+    root: proj,
+    env,
+    out: o,
+    run: g,
+    chrome: '/fake',
+    measure: () => ({ ok: true, width: 640, client: 360, overflow: 280 }),
+    shot: okBrowser.shot,
+  });
   assert.equal(r.code, 1);
   assert.match(o.errText, /640px wide in a 360px screen/);
 });
@@ -138,7 +196,8 @@ test('publish: a rejected push pulls and retries once', () => {
   const a = cmdNew(parseArgs(['report', 'Race']), { root: proj, env, out: sink(), run: g });
   let pushes = 0;
   const run = (cwd, args) => {
-    if (args[0] === 'push' && pushes++ === 0) return { status: 1, stdout: '', stderr: 'rejected (fetch first)' };
+    if (args[0] === 'push' && pushes++ === 0)
+      return { status: 1, stdout: '', stderr: 'rejected (fetch first)' };
     return g(cwd, args);
   };
   const o = sink();
@@ -158,24 +217,39 @@ test('in-repo mode: writes under artifacts/, gitignores _private once, never run
   assert.equal(ignore.split('\n').filter((l) => l === 'artifacts/_private/').length, 1);
   let gitCalls = 0;
   const o = sink();
-  const r = cmdPublish(parseArgs([a.id]), { root: proj, env, out: o, chrome: null, run: (c, args) => (gitCalls++, g(c, args)) });
+  const r = cmdPublish(parseArgs([a.id]), {
+    root: proj,
+    env,
+    out: o,
+    chrome: null,
+    run: (c, args) => (gitCalls++, g(c, args)),
+  });
   assert.equal(r.code, 0);
   assert.equal(gitCalls, 0);
   assert.match(o.out, /commit it with your change/);
 });
 
-test('real Chrome: a template renders at 390 px without overflow and gets a thumbnail', { skip: process.env.GF_TEST_CHROME !== '1' || !findChrome() }, () => {
-  const { proj, env } = setup();
-  const a = cmdNew(parseArgs(['report', 'Real render']), { root: proj, env, out: sink(), run: g });
-  const o = sink();
-  const r = cmdPublish(parseArgs([a.id, '--no-push']), { root: proj, env, out: o, run: g });
-  assert.equal(r.code, 0, o.out + o.errText);
-  assert.deepEqual(r.steps.slice(0, 3), ['card ok', '390 px ok', 'thumb']);
-});
+test(
+  'real Chrome: a template renders at 390 px without overflow and gets a thumbnail',
+  { skip: process.env.GF_TEST_CHROME !== '1' || !findChrome() },
+  () => {
+    const { proj, env } = setup();
+    const a = cmdNew(parseArgs(['report', 'Real render']), { root: proj, env, out: sink(), run: g });
+    const o = sink();
+    const r = cmdPublish(parseArgs([a.id, '--no-push']), { root: proj, env, out: o, run: g });
+    assert.equal(r.code, 0, o.out + o.errText);
+    assert.deepEqual(r.steps.slice(0, 3), ['card ok', '390 px ok', 'thumb']);
+  }
+);
 
 test('publish refuses a card that supersedes an id that does not exist (cross-review)', () => {
   const { proj, env } = setup();
-  const a = cmdNew(parseArgs(['report', 'Orphan', '--supersedes', '2026-01-01-ghost']), { root: proj, env, out: sink(), run: g });
+  const a = cmdNew(parseArgs(['report', 'Orphan', '--supersedes', '2026-01-01-ghost']), {
+    root: proj,
+    env,
+    out: sink(),
+    run: g,
+  });
   const o = sink();
   assert.equal(cmdPublish(parseArgs([a.id]), { root: proj, env, out: o, run: g, chrome: null }).code, 1);
   assert.match(o.errText, /supersedes '2026-01-01-ghost'/);

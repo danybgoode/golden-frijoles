@@ -51,7 +51,9 @@ export function parseArgs(argv, booleans = ['all', 'no-render', 'no-push', 'help
 
 /** Pure — fill a template's placeholders. */
 export function fillTemplate(text, vars) {
-  return text.replace(/\{\{(ID|TITLE|DATE|SUMMARY|PROJECT|KIND)\}\}/g, (_, k) => escapeHtml(String(vars[k.toLowerCase()] ?? '')));
+  return text.replace(/\{\{(ID|TITLE|DATE|SUMMARY|PROJECT|KIND)\}\}/g, (_, k) =>
+    escapeHtml(String(vars[k.toLowerCase()] ?? ''))
+  );
 }
 function escapeHtml(s) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -102,7 +104,8 @@ export function cmdNew({ pos, flags }, { root, env, out, now = new Date(), run =
   const dir = projectDir(hub);
   const firstTime = !existsSync(dir);
   mkdirSync(dir, { recursive: true });
-  if (ensurePrivateIgnored(hub)) out.log('added artifacts/_private/ to .gitignore (private artifacts go there)\n');
+  if (ensurePrivateIgnored(hub))
+    out.log('added artifacts/_private/ to .gitignore (private artifacts go there)\n');
   const taken = new Set(readdirSync(dir));
   const id = artifactId(localDate(now), title, taken);
   const folder = join(dir, id);
@@ -123,11 +126,19 @@ export function cmdNew({ pos, flags }, { root, env, out, now = new Date(), run =
     model: env.GF_MODEL || null,
   });
   const tpl = readFileSync(join(TEMPLATES, `${kind}.html`), 'utf8');
-  writeFileSync(join(folder, 'index.html'), fillTemplate(tpl, { id, title, date, summary, project: hub.project, kind }));
+  writeFileSync(
+    join(folder, 'index.html'),
+    fillTemplate(tpl, { id, title, date, summary, project: hub.project, kind })
+  );
   writeFileSync(join(folder, 'artifact.json'), serializeCard(card));
   out.log(`${relative(hub.mode === 'hub' ? hub.dir : root, folder)}/\n`);
-  out.log(`  ${kind} template in index.html · card artifact.json (draft). Fill it, then: frijoles-kit artifact publish ${id}\n`);
-  if (firstTime) out.log(`\nFirst artifact for this project. Add this to its agent doc (AGENTS.md or CLAUDE.md):\n${ruleLine(hub)}\n`);
+  out.log(
+    `  ${kind} template in index.html · card artifact.json (draft). Fill it, then: frijoles-kit artifact publish ${id}\n`
+  );
+  if (firstTime)
+    out.log(
+      `\nFirst artifact for this project. Add this to its agent doc (AGENTS.md or CLAUDE.md):\n${ruleLine(hub)}\n`
+    );
   return { code: 0, folder, id };
 }
 
@@ -142,10 +153,17 @@ export function cmdCheck({ pos, flags }, { root, env, out }) {
     const archiveDir = hub.mode === 'hub' ? join(hub.dir, '_archive', hub.project) : join(dir, '_archive');
     report = checkProject(dir, hub.project, { archiveDir });
     if (hub.mode === 'in-repo' && existsSync(join(dir, '_private'))) {
-      const p = checkProject(join(dir, '_private'), hub.project, { archiveDir, label: `${hub.project}/_private` });
+      const p = checkProject(join(dir, '_private'), hub.project, {
+        archiveDir,
+        label: `${hub.project}/_private`,
+      });
       report = { count: report.count + p.count, results: [...report.results, ...p.results] };
     }
-    if (pos.length) report = { count: pos.length, results: report.results.filter((r) => pos.some((id) => r.rel.endsWith(`/${id}`))) };
+    if (pos.length)
+      report = {
+        count: pos.length,
+        results: report.results.filter((r) => pos.some((id) => r.rel.endsWith(`/${id}`))),
+      };
   }
   const { text, ok } = formatReport(report);
   out.log(`${text}\n`);
@@ -172,7 +190,16 @@ function readCard(folder) {
 /** `artifact publish`. Deps injected for tests: chrome (findChrome result), measure, shot, run (git). */
 export function cmdPublish(
   { pos, flags },
-  { root, env, out, now = new Date(), chrome = undefined, measure = measureOverflow, shot = screenshot, run = git }
+  {
+    root,
+    env,
+    out,
+    now = new Date(),
+    chrome = undefined,
+    measure = measureOverflow,
+    shot = screenshot,
+    run = git,
+  }
 ) {
   const [arg] = pos;
   if (!arg) {
@@ -196,10 +223,13 @@ export function cmdPublish(
     return { code: 1 };
   }
   const olds = (card.supersedes ?? []).filter((o) => existsSync(join(parent, o, 'artifact.json')));
-  const archive = hub.mode === 'hub' ? join(hub.dir, '_archive', hub.project) : join(projectDir(hub), '_archive');
+  const archive =
+    hub.mode === 'hub' ? join(hub.dir, '_archive', hub.project) : join(projectDir(hub), '_archive');
   const missing = (card.supersedes ?? []).filter((o) => !olds.includes(o) && !existsSync(join(archive, o)));
   if (missing.length) {
-    out.err(`✗ supersedes ${missing.map((m) => `'${m}'`).join(', ')}, which isn't here or in _archive/. Not published.\n`);
+    out.err(
+      `✗ supersedes ${missing.map((m) => `'${m}'`).join(', ')}, which isn't here or in _archive/. Not published.\n`
+    );
     return { code: 1 };
   }
   // 2. render at phone width + thumbnail, when a browser is there
@@ -207,11 +237,15 @@ export function cmdPublish(
   if (!flags['no-render'] && /\.html?$/i.test(card.entry)) {
     const bin = chrome === undefined ? findChrome({ env }) : chrome;
     if (!bin) {
-      out.log('! no Chrome or Chromium found (set CHROME_PATH): the 390 px check and the thumbnail were skipped\n');
+      out.log(
+        '! no Chrome or Chromium found (set CHROME_PATH): the 390 px check and the thumbnail were skipped\n'
+      );
     } else {
       const m = measure(bin, join(folder, card.entry));
       if (m.ok && m.overflow > 0) {
-        out.err(`✗ at phone width the page is ${m.width}px wide in a ${m.client}px screen: it scrolls sideways. Not published.\n`);
+        out.err(
+          `✗ at phone width the page is ${m.width}px wide in a ${m.client}px screen: it scrolls sideways. Not published.\n`
+        );
         return { code: 1 };
       }
       if (m.ok) steps.push('390 px ok');
@@ -231,7 +265,10 @@ export function cmdPublish(
   for (const o of olds) {
     const oc = readCard(join(parent, o));
     if (oc.status !== 'superseded' && oc.status !== 'archived') {
-      writeFileSync(join(parent, o, 'artifact.json'), serializeCard({ ...oc, status: 'superseded', updated: today }));
+      writeFileSync(
+        join(parent, o, 'artifact.json'),
+        serializeCard({ ...oc, status: 'superseded', updated: today })
+      );
       touched.push(join(parent, o, 'artifact.json'));
     }
   }
@@ -266,7 +303,8 @@ export function pushHub({ hub, touched, title, run = git, out }) {
   const add = run(hub.dir, ['add', '--', ...rels]);
   if (add.status !== 0) return fail('git add', add);
   const commit = run(hub.dir, ['commit', '-m', `${hub.project}: ${title} (artifact publish)`, '--', ...rels]);
-  if (commit.status !== 0 && !/nothing to commit|no changes added/i.test(commit.stdout + commit.stderr)) return fail('git commit', commit);
+  if (commit.status !== 0 && !/nothing to commit|no changes added/i.test(commit.stdout + commit.stderr))
+    return fail('git commit', commit);
   for (let attempt = 0; attempt < 2; attempt++) {
     const pull = run(hub.dir, ['pull', '--rebase', '--autostash', '--quiet']);
     if (pull.status !== 0) return fail('git pull --rebase', pull);
@@ -306,8 +344,21 @@ export function publishGenerated(
   mkdirSync(folder);
   for (const [name, content] of Object.entries(files)) writeFileSync(join(folder, name), content);
   const card = {
-    ...newCard({ id, title, kind, project: hub.project, repo: gitRepoSlug(root, run), created: localDate(now), entry, summary,
-      supersedes: current ? [current.id] : [], epic, tags: [...tags, 'generated'], agent: env.GF_AGENT || 'frijoles-kit', model: null }),
+    ...newCard({
+      id,
+      title,
+      kind,
+      project: hub.project,
+      repo: gitRepoSlug(root, run),
+      created: localDate(now),
+      entry,
+      summary,
+      supersedes: current ? [current.id] : [],
+      epic,
+      tags: [...tags, 'generated'],
+      agent: env.GF_AGENT || 'frijoles-kit',
+      model: null,
+    }),
     lineage,
     content_sha256: sha,
   };

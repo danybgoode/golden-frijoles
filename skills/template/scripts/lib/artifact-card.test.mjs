@@ -17,14 +17,26 @@ test('slugify folds accents, punctuation and length, never empty', () => {
 
 test('artifactId suffixes -2, -3 past taken ids', () => {
   assert.equal(artifactId('2026-12-08', 'Plan'), '2026-12-08-plan');
-  assert.equal(artifactId('2026-12-08', 'Plan', new Set(['2026-12-08-plan', '2026-12-08-plan-2'])), '2026-12-08-plan-3');
+  assert.equal(
+    artifactId('2026-12-08', 'Plan', new Set(['2026-12-08-plan', '2026-12-08-plan-2'])),
+    '2026-12-08-plan-3'
+  );
 });
 
 test('a new card is a valid draft; validation names each problem', () => {
-  const card = newCard({ id: '2026-12-08-plan', title: 'Plan', kind: 'report', project: 'p', created: '2026-12-08' });
+  const card = newCard({
+    id: '2026-12-08-plan',
+    title: 'Plan',
+    kind: 'report',
+    project: 'p',
+    created: '2026-12-08',
+  });
   assert.equal(card.status, 'draft');
   assert.deepEqual(validateCard(card, { folder: '2026-12-08-plan', project: 'p' }), []);
-  const msgs = validateCard({ ...card, kind: 'poster', status: 'x', created: 'today', supersedes: 'a' }, { folder: 'bad', project: 'q' }).map((p) => p.msg);
+  const msgs = validateCard(
+    { ...card, kind: 'poster', status: 'x', created: 'today', supersedes: 'a' },
+    { folder: 'bad', project: 'q' }
+  ).map((p) => p.msg);
   assert.ok(msgs.includes("id '2026-12-08-plan' must equal the folder name"));
   assert.ok(msgs.includes('folder must be YYYY-MM-DD-lowercase-slug'));
   assert.ok(msgs.includes("project 'p' must equal its folder 'q'"));
@@ -35,7 +47,13 @@ test('a new card is a valid draft; validation names each problem', () => {
 });
 
 test('-vN names warn unless the card is adopted', () => {
-  const c = newCard({ id: '2026-12-08-x-v2', title: 'x', kind: 'mockup', project: 'p', created: '2026-12-08' });
+  const c = newCard({
+    id: '2026-12-08-x-v2',
+    title: 'x',
+    kind: 'mockup',
+    project: 'p',
+    created: '2026-12-08',
+  });
   assert.equal(validateCard(c, { folder: c.id, project: 'p' })[0].level, 'warn');
   assert.deepEqual(validateCard({ ...c, tags: ['adopted'] }, { folder: c.id, project: 'p' }), []);
 });
@@ -43,7 +61,10 @@ test('-vN names warn unless the card is adopted', () => {
 test('interpretHub: absolute or ~ is a hub, relative is in-repo, blank is unset', () => {
   assert.equal(interpretHub(null, { root: '/r' }), null);
   assert.equal(interpretHub('  ', { root: '/r' }), null);
-  assert.deepEqual(interpretHub('~/hub', { root: '/r', home: '/home/me' }), { mode: 'hub', dir: '/home/me/hub' });
+  assert.deepEqual(interpretHub('~/hub', { root: '/r', home: '/home/me' }), {
+    mode: 'hub',
+    dir: '/home/me/hub',
+  });
   assert.deepEqual(interpretHub('artifacts', { root: '/r' }), { mode: 'in-repo', dir: '/r/artifacts' });
 });
 
@@ -51,7 +72,11 @@ test('resolveHub: env overrides config; project defaults to the folder name', ()
   const get = (k) => ({ 'artifacts.hub': '/cfg/hub', 'artifacts.project': null })[k];
   assert.equal(resolveHub({ root: '/x/my-repo', env: {}, get }).project, 'my-repo');
   assert.equal(resolveHub({ root: '/x/my-repo', env: {}, get }).dir, '/cfg/hub');
-  assert.equal(resolveHub({ root: '/x/my-repo', env: { GF_ARTIFACTS_HUB: '/env/hub', GF_ARTIFACTS_PROJECT: 'p' }, get }).dir, '/env/hub');
+  assert.equal(
+    resolveHub({ root: '/x/my-repo', env: { GF_ARTIFACTS_HUB: '/env/hub', GF_ARTIFACTS_PROJECT: 'p' }, get })
+      .dir,
+    '/env/hub'
+  );
   assert.equal(resolveHub({ root: '/x', env: {}, get: () => null }), null);
   assert.equal(projectDir({ mode: 'hub', dir: '/h', project: 'p' }), '/h/p');
   assert.equal(projectDir({ mode: 'in-repo', dir: '/r/artifacts', project: 'p' }), '/r/artifacts');
@@ -77,6 +102,12 @@ test('the hub never points outside: ../ in-repo paths and path-like project name
   assert.throws(() => interpretHub('../outside', { root: '/r/repo' }), /inside this repo/);
   assert.throws(() => interpretHub('.', { root: '/r/repo' }), /inside this repo/);
   const get = (k) => (k === 'artifacts.hub' ? '/h' : null);
-  assert.throws(() => resolveHub({ root: '/x/r', env: { GF_ARTIFACTS_PROJECT: '../../etc' }, get }), /plain folder name/);
-  assert.throws(() => resolveHub({ root: '/x/r', env: { GF_ARTIFACTS_PROJECT: 'a/b' }, get }), /plain folder name/);
+  assert.throws(
+    () => resolveHub({ root: '/x/r', env: { GF_ARTIFACTS_PROJECT: '../../etc' }, get }),
+    /plain folder name/
+  );
+  assert.throws(
+    () => resolveHub({ root: '/x/r', env: { GF_ARTIFACTS_PROJECT: 'a/b' }, get }),
+    /plain folder name/
+  );
 });

@@ -7,11 +7,29 @@
 
 export const SCHEMA = 'gf-artifact/1';
 export const KINDS = Object.freeze([
-  'report', 'prototype', 'mockup', 'deck', 'one-pager', 'sketch', 'creative', 'brand', 'release', 'kickoff',
+  'report',
+  'prototype',
+  'mockup',
+  'deck',
+  'one-pager',
+  'sketch',
+  'creative',
+  'brand',
+  'release',
+  'kickoff',
 ]);
 export const STATUSES = Object.freeze(['draft', 'current', 'superseded', 'archived']);
 export const REQUIRED = Object.freeze([
-  'schema', 'id', 'title', 'kind', 'status', 'project', 'created', 'entry', 'summary', 'supersedes',
+  'schema',
+  'id',
+  'title',
+  'kind',
+  'status',
+  'project',
+  'created',
+  'entry',
+  'summary',
+  'supersedes',
 ]);
 export const ID_RE = /^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -57,7 +75,21 @@ export function artifactId(date, title, taken = new Set()) {
 }
 
 /** Pure — a new draft card. */
-export function newCard({ id, title, kind, project, repo = null, created, entry = 'index.html', summary, supersedes = [], epic = null, tags = [], agent = 'claude-code', model = null }) {
+export function newCard({
+  id,
+  title,
+  kind,
+  project,
+  repo = null,
+  created,
+  entry = 'index.html',
+  summary,
+  supersedes = [],
+  epic = null,
+  tags = [],
+  agent = 'claude-code',
+  model = null,
+}) {
   return {
     schema: SCHEMA,
     id,
@@ -82,19 +114,25 @@ export function newCard({ id, title, kind, project, repo = null, created, entry 
 export function validateCard(card, { folder, project } = {}) {
   const out = [];
   const err = (msg) => out.push({ level: 'error', msg });
-  if (!card || typeof card !== 'object' || Array.isArray(card)) return [{ level: 'error', msg: 'artifact.json is not an object' }];
+  if (!card || typeof card !== 'object' || Array.isArray(card))
+    return [{ level: 'error', msg: 'artifact.json is not an object' }];
   for (const k of REQUIRED) if (!(k in card)) err(`card is missing '${k}'`);
   if (card.schema !== SCHEMA) err(`schema must be '${SCHEMA}'`);
   if (folder !== undefined && card.id !== folder) err(`id '${card.id}' must equal the folder name`);
   if (folder !== undefined && !ID_RE.test(folder)) err('folder must be YYYY-MM-DD-lowercase-slug');
-  if (project !== undefined && card.project !== project) err(`project '${card.project}' must equal its folder '${project}'`);
+  if (project !== undefined && card.project !== project)
+    err(`project '${card.project}' must equal its folder '${project}'`);
   if (!KINDS.includes(card.kind)) err(`kind '${card.kind}' is not one of ${[...KINDS].sort().join(', ')}`);
-  if (!STATUSES.includes(card.status)) err(`status '${card.status}' is not one of ${[...STATUSES].sort().join(', ')}`);
+  if (!STATUSES.includes(card.status))
+    err(`status '${card.status}' is not one of ${[...STATUSES].sort().join(', ')}`);
   if (!DATE_RE.test(String(card.created ?? ''))) err('created must be YYYY-MM-DD');
   if ('supersedes' in card && !Array.isArray(card.supersedes)) err('supersedes must be a list');
   const tags = Array.isArray(card.tags) ? card.tags : [];
   if (folder && /-v\d+$|-final$/.test(folder) && !tags.includes('adopted')) {
-    out.push({ level: 'warn', msg: 'version in the name; make a new folder that supersedes the old one instead' });
+    out.push({
+      level: 'warn',
+      msg: 'version in the name; make a new folder that supersedes the old one instead',
+    });
   }
   return out;
 }

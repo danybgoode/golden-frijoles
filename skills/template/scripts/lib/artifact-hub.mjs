@@ -33,7 +33,8 @@ export function interpretHub(raw, { root, home = homedir() } = {}) {
   if (isAbsolute(value)) return { mode: 'hub', dir: resolve(value) };
   const dir = resolve(root, value);
   // In-repo mode stays inside the repo: `../outside` would write artifacts somewhere nobody looks.
-  if (dir === resolve(root) || !dir.startsWith(resolve(root) + sep)) throw new Error(`artifacts.hub '${raw}' must be a folder inside this repo, or an absolute path to a hub`);
+  if (dir === resolve(root) || !dir.startsWith(resolve(root) + sep))
+    throw new Error(`artifacts.hub '${raw}' must be a folder inside this repo, or an absolute path to a hub`);
   return { mode: 'in-repo', dir };
 }
 
@@ -45,9 +46,12 @@ export function resolveHub({ root = projectRoot(), env = process.env, get = getK
   const raw = env.GF_ARTIFACTS_HUB || get('artifacts.hub', { root });
   const hub = interpretHub(raw, { root, home });
   if (!hub) return null;
-  const project = String(env.GF_ARTIFACTS_PROJECT || get('artifacts.project', { root }) || basename(resolve(root)));
+  const project = String(
+    env.GF_ARTIFACTS_PROJECT || get('artifacts.project', { root }) || basename(resolve(root))
+  );
   // A project is ONE folder name inside the hub, never a path out of it.
-  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(project) || project.includes('..')) throw new Error(`artifacts.project '${project}' must be a plain folder name`);
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(project) || project.includes('..'))
+    throw new Error(`artifacts.project '${project}' must be a plain folder name`);
   return { ...hub, project, root };
 }
 
@@ -60,13 +64,19 @@ export function projectDir(hub) {
  * In-repo mode: make sure `artifacts/_private/` is gitignored, once. Returns true when it added the line.
  * Hub mode: nothing to do (the hub is private as a whole).
  */
-export function ensurePrivateIgnored(hub, { read = readFileSync, exists = existsSync, append = appendFileSync } = {}) {
+export function ensurePrivateIgnored(
+  hub,
+  { read = readFileSync, exists = existsSync, append = appendFileSync } = {}
+) {
   if (hub.mode !== 'in-repo') return false;
   const rel = `${basename(hub.dir)}/_private/`;
   const file = join(hub.root, '.gitignore');
   const text = exists(file) ? read(file, 'utf8') : '';
   if (text.split('\n').some((l) => l.trim() === rel || l.trim() === `/${rel}`)) return false;
-  append(file, `${text && !text.endsWith('\n') ? '\n' : ''}# private artifacts (rule: artifacts in one place)\n${rel}\n`);
+  append(
+    file,
+    `${text && !text.endsWith('\n') ? '\n' : ''}# private artifacts (rule: artifacts in one place)\n${rel}\n`
+  );
   return true;
 }
 

@@ -38,7 +38,8 @@ const SKIP_TOP = new Set(['.git', 'scripts', '_archive']);
 export function findSecrets(text) {
   const hits = [];
   for (const rx of SECRET_PATTERNS) {
-    for (const m of text.matchAll(new RegExp(rx.source, rx.flags))) if (!PLACEHOLDER.test(m[0])) hits.push(m[0]);
+    for (const m of text.matchAll(new RegExp(rx.source, rx.flags)))
+      if (!PLACEHOLDER.test(m[0])) hits.push(m[0]);
   }
   return hits;
 }
@@ -81,23 +82,30 @@ export function checkArtifact(folder, { id, project }) {
   const err = (msg) => problems.push({ level: 'error', msg });
   const warn = (msg) => problems.push({ level: 'warn', msg });
   const cardPath = join(folder, 'artifact.json');
-  if (!existsSync(cardPath)) return { card: null, problems: [{ level: 'error', msg: 'missing artifact.json' }] };
+  if (!existsSync(cardPath))
+    return { card: null, problems: [{ level: 'error', msg: 'missing artifact.json' }] };
   let card;
   try {
     card = JSON.parse(readFileSync(cardPath, 'utf8'));
   } catch (e) {
-    return { card: null, problems: [{ level: 'error', msg: `artifact.json is not valid JSON (${e.message})` }] };
+    return {
+      card: null,
+      problems: [{ level: 'error', msg: `artifact.json is not valid JSON (${e.message})` }],
+    };
   }
   problems.push(...validateCard(card, { folder: id, project }));
   const entry = join(folder, String(card.entry ?? ''));
-  if (!card.entry || !existsSync(entry) || !statSync(entry).isFile()) err(`entry '${card.entry}' does not exist`);
+  if (!card.entry || !existsSync(entry) || !statSync(entry).isFile())
+    err(`entry '${card.entry}' does not exist`);
   else if (/\.html?$/i.test(entry)) {
     const head = readFileSync(entry, 'utf8').slice(0, 20000).toLowerCase();
-    if (!head.includes('name="viewport"') && !head.includes('name=viewport')) warn("no viewport meta: it won't read well on the phone");
+    if (!head.includes('name="viewport"') && !head.includes('name=viewport'))
+      warn("no viewport meta: it won't read well on the phone");
   }
   const { text, media } = splitSize(folder);
   if (text > BUDGETS.text) err(`${(text / MB).toFixed(1)} MB of text: html, css, js, md, json (budget 2 MB)`);
-  if (media > BUDGETS.media) err(`${(media / MB).toFixed(1)} MB of media (budget 15 MB; link big media from the bucket)`);
+  if (media > BUDGETS.media)
+    err(`${(media / MB).toFixed(1)} MB of media (budget 15 MB; link big media from the bucket)`);
   else if (media > BUDGETS.mediaWarn) warn(`${(media / MB).toFixed(1)} MB of media (warns at 5 MB)`);
   for (const t of ['thumb.png', 'thumb.webp']) {
     const p = join(folder, t);
@@ -161,9 +169,15 @@ export function checkProject(dir, project, { archiveDir = null, label = project 
   for (const [id, card] of Object.entries(cards)) {
     for (const old of Array.isArray(card.supersedes) ? card.supersedes : []) {
       if (!(old in cards) && !(archiveDir && existsSync(join(archiveDir, old)))) {
-        add(`${label}/${id}`, { level: 'error', msg: `supersedes '${old}', which isn't in ${label}/ or _archive/` });
+        add(`${label}/${id}`, {
+          level: 'error',
+          msg: `supersedes '${old}', which isn't in ${label}/ or _archive/`,
+        });
       } else if (cards[old]?.status === 'current') {
-        add(`${label}/${old}`, { level: 'error', msg: `still 'current' but ${id} supersedes it; set it to 'superseded'` });
+        add(`${label}/${old}`, {
+          level: 'error',
+          msg: `still 'current' but ${id} supersedes it; set it to 'superseded'`,
+        });
       }
     }
   }

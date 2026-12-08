@@ -26,7 +26,9 @@ export function findChrome({ env = process.env, exists = existsSync, platform = 
   if (platform === 'darwin') {
     for (const p of MAC_BUNDLES) if (exists(p)) return p;
   }
-  for (const dir of String(env.PATH ?? '').split(delimiter).filter(Boolean)) {
+  for (const dir of String(env.PATH ?? '')
+    .split(delimiter)
+    .filter(Boolean)) {
     for (const name of PATH_NAMES) {
       const p = join(dir, name);
       if (exists(p)) return p;
@@ -37,12 +39,20 @@ export function findChrome({ env = process.env, exists = existsSync, platform = 
 
 /** The default runner: spawn the browser headless, 60 s at most. Returns { status, stdout, stderr }. */
 export function runBrowser(bin, args) {
-  const r = spawnSync(bin, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', ...args], {
-    encoding: 'utf8',
-    timeout: 60_000,
-    maxBuffer: 64 * 1024 * 1024,
-  });
-  return { status: r.status ?? 1, stdout: r.stdout ?? '', stderr: r.stderr ?? (r.error ? String(r.error) : '') };
+  const r = spawnSync(
+    bin,
+    ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', ...args],
+    {
+      encoding: 'utf8',
+      timeout: 60_000,
+      maxBuffer: 64 * 1024 * 1024,
+    }
+  );
+  return {
+    status: r.status ?? 1,
+    stdout: r.stdout ?? '',
+    stderr: r.stderr ?? (r.error ? String(r.error) : ''),
+  };
 }
 
 /** Pure — the probe page: loads `fileUrl` in a 375 px iframe and writes the measurement into its <title>. */
@@ -77,9 +87,17 @@ export function measureOverflow(bin, file, { run = runBrowser } = {}) {
   try {
     const probe = join(dir, 'probe.html');
     writeFileSync(probe, probePage(pathToFileURL(resolve(file)).href));
-    const r = run(bin, ['--allow-file-access-from-files', '--disable-web-security', `--user-data-dir=${join(dir, 'profile')}`,
-      '--virtual-time-budget=5000', '--dump-dom', pathToFileURL(probe).href]);
-    return r.status === 0 ? parseProbe(r.stdout) : { ok: false, error: (r.stderr || 'the browser exited non-zero').slice(0, 200) };
+    const r = run(bin, [
+      '--allow-file-access-from-files',
+      '--disable-web-security',
+      `--user-data-dir=${join(dir, 'profile')}`,
+      '--virtual-time-budget=5000',
+      '--dump-dom',
+      pathToFileURL(probe).href,
+    ]);
+    return r.status === 0
+      ? parseProbe(r.stdout)
+      : { ok: false, error: (r.stderr || 'the browser exited non-zero').slice(0, 200) };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -89,9 +107,17 @@ export function measureOverflow(bin, file, { run = runBrowser } = {}) {
 export function screenshot(bin, file, out, { run = runBrowser } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'gf-shot-'));
   try {
-    const r = run(bin, [`--user-data-dir=${join(dir, 'profile')}`, '--window-size=960,720', '--force-device-scale-factor=0.5', // Chrome clamps below 0.5 → 480×360
-      '--virtual-time-budget=5000', `--screenshot=${resolve(out)}`, pathToFileURL(resolve(file)).href]);
-    return r.status === 0 && existsSync(out) ? { ok: true } : { ok: false, error: (r.stderr || 'no screenshot written').slice(0, 200) };
+    const r = run(bin, [
+      `--user-data-dir=${join(dir, 'profile')}`,
+      '--window-size=960,720',
+      '--force-device-scale-factor=0.5', // Chrome clamps below 0.5 → 480×360
+      '--virtual-time-budget=5000',
+      `--screenshot=${resolve(out)}`,
+      pathToFileURL(resolve(file)).href,
+    ]);
+    return r.status === 0 && existsSync(out)
+      ? { ok: true }
+      : { ok: false, error: (r.stderr || 'no screenshot written').slice(0, 200) };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

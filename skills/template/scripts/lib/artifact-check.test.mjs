@@ -9,8 +9,17 @@ import { checkHubDir, checkProject, findSecrets, formatReport, inlineBytes } fro
 import { findChrome, parseProbe, probePage } from './chrome.mjs';
 
 const card = (id, extra = {}) => ({
-  schema: 'gf-artifact/1', id, title: id, kind: 'report', status: 'current', project: 'p', created: id.slice(0, 10),
-  entry: 'index.html', summary: 's', supersedes: [], ...extra,
+  schema: 'gf-artifact/1',
+  id,
+  title: id,
+  kind: 'report',
+  status: 'current',
+  project: 'p',
+  created: id.slice(0, 10),
+  entry: 'index.html',
+  summary: 's',
+  supersedes: [],
+  ...extra,
 });
 function make(dir, id, extra = {}, html = '<meta name="viewport" content="width=device-width">ok') {
   mkdirSync(join(dir, id), { recursive: true });
@@ -54,18 +63,32 @@ test('errors: bad card, loose file, env file, node_modules, planted key, broken 
     'p/2026-12-08-new: key-shaped string in notes.md',
     "p/2026-12-08-new: supersedes '2026-01-01-ghost', which isn't in p/ or _archive/",
     "p/2026-12-08-old: still 'current' but 2026-12-08-new supersedes it",
-  ]) assert.ok(text.includes(want), `missing: ${want}\n${text}`);
+  ])
+    assert.ok(text.includes(want), `missing: ${want}\n${text}`);
 });
 
 test('budgets: inline base64 images count as media, so a 4.5 MB mostly-image page passes', () => {
   const dir = mkdtempSync(join(tmpdir(), 'gf-chk-'));
   const img = 'A'.repeat(4.4 * 1024 * 1024);
-  make(dir, '2026-12-08-lore', {}, `<meta name="viewport" content="width=device-width"><img src="data:image/png;base64,${img}">`);
+  make(
+    dir,
+    '2026-12-08-lore',
+    {},
+    `<meta name="viewport" content="width=device-width"><img src="data:image/png;base64,${img}">`
+  );
   assert.ok(inlineBytes(`x data:image/png;base64,${'A'.repeat(10)} y`) > 10);
   const { ok, text } = formatReport(checkProject(dir, 'p'));
   assert.ok(ok, text);
-  make(dir, '2026-12-08-wordy', {}, `<meta name="viewport" content="width=device-width">${'x'.repeat(2.2 * 1024 * 1024)}`);
-  assert.match(formatReport(checkProject(dir, 'p')).text, /MB of text: html, css, js, md, json \(budget 2 MB\)/);
+  make(
+    dir,
+    '2026-12-08-wordy',
+    {},
+    `<meta name="viewport" content="width=device-width">${'x'.repeat(2.2 * 1024 * 1024)}`
+  );
+  assert.match(
+    formatReport(checkProject(dir, 'p')).text,
+    /MB of text: html, css, js, md, json \(budget 2 MB\)/
+  );
 });
 
 test('checkHubDir walks every project folder but skips scripts/, _archive/ and dotfolders', () => {
@@ -78,9 +101,17 @@ test('checkHubDir walks every project folder but skips scripts/, _archive/ and d
 
 test('the browser probe: page shape, verdict parsing, missing browser', () => {
   assert.match(probePage('file:///x.html'), /width:375px/);
-  assert.deepEqual(parseProbe('<title>GFW=908 GFC=375</title>'), { ok: true, width: 908, client: 375, overflow: 533 });
+  assert.deepEqual(parseProbe('<title>GFW=908 GFC=375</title>'), {
+    ok: true,
+    width: 908,
+    client: 375,
+    overflow: 533,
+  });
   assert.equal(parseProbe('<title>GFW=360 GFC=360</title>').overflow, 0);
   assert.equal(parseProbe('<title></title>').ok, false);
   assert.equal(findChrome({ env: { CHROME_PATH: '/nope', PATH: '' }, exists: () => false }), null);
-  assert.equal(findChrome({ env: { PATH: '/usr/bin' }, exists: (p) => p === '/usr/bin/chromium', platform: 'linux' }), '/usr/bin/chromium');
+  assert.equal(
+    findChrome({ env: { PATH: '/usr/bin' }, exists: (p) => p === '/usr/bin/chromium', platform: 'linux' }),
+    '/usr/bin/chromium'
+  );
 });

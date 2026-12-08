@@ -16,10 +16,14 @@ function fixture() {
   mkdirSync(join(c, 'board'), { recursive: true });
   mkdirSync(join(c, 'board', 'node_modules', 'x'), { recursive: true });
   writeFileSync(join(c, 'outbound.html'), `${VP}<title>Outbound</title>`);
-  for (const v of [2, 3, 4, 5, 6]) writeFileSync(join(c, `outbound-v${v}.html`), `${VP}<title>Outbound v${v}</title>`);
+  for (const v of [2, 3, 4, 5, 6])
+    writeFileSync(join(c, `outbound-v${v}.html`), `${VP}<title>Outbound v${v}</title>`);
   writeFileSync(join(c, 'board', 'index.html'), `${VP}<title>Barrio board — Campaign</title>`);
   writeFileSync(join(c, 'board', 'node_modules', 'x', 'big.js'), 'x'.repeat(1000));
-  writeFileSync(join(c, 'lore.html'), `${VP}<title>Lore</title><img src="data:image/png;base64,${'A'.repeat(3 * 1024 * 1024)}">`);
+  writeFileSync(
+    join(c, 'lore.html'),
+    `${VP}<title>Lore</title><img src="data:image/png;base64,${'A'.repeat(3 * 1024 * 1024)}">`
+  );
   mkdirSync(join(repo, 'Claude outputs'));
   writeFileSync(join(repo, 'Claude outputs', 'finops-kickoff.md'), '# Finops kickoff\n');
   writeFileSync(join(repo, 'src.html'), 'not under a home but loose at the root');
@@ -51,17 +55,32 @@ test('plan: -vN files are one lineage (newest current, ids keep -vN), index fold
   assert.ok(board.bytes < 1000, 'node_modules is not counted');
   assert.equal(items.find((i) => i.source === 'campaign/lore.html').skip, null);
   assert.equal(items.find((i) => i.source === 'Claude outputs/finops-kickoff.md').kind, 'kickoff');
-  assert.ok(items.some((i) => i.source === 'src.html'), 'loose html at the root is found');
+  assert.ok(
+    items.some((i) => i.source === 'src.html'),
+    'loose html at the root is found'
+  );
 });
 
 test('dry run writes nothing; --apply copies only, drops node_modules, and the cards pass artifact check', () => {
   const repo = fixture();
   const hub = mkdtempSync(join(tmpdir(), 'gf-adopt-hub-'));
   let text = '';
-  assert.equal(main([repo, '--project', 'shop', '--hub', hub, '--exclude', 'src.html'], { out: (s) => (text += s), run: noGit }), 0);
+  assert.equal(
+    main([repo, '--project', 'shop', '--hub', hub, '--exclude', 'src.html'], {
+      out: (s) => (text += s),
+      run: noGit,
+    }),
+    0
+  );
   assert.match(text, /^DRY RUN · .* 9 to copy, 0 skipped/);
   assert.ok(!existsSync(join(hub, 'shop')));
-  assert.equal(main([repo, '--project', 'shop', '--hub', hub, '--exclude', 'src.html', '--apply'], { out: () => {}, run: noGit }), 0);
+  assert.equal(
+    main([repo, '--project', 'shop', '--hub', hub, '--exclude', 'src.html', '--apply'], {
+      out: () => {},
+      run: noGit,
+    }),
+    0
+  );
   const ids = readdirSync(join(hub, 'shop'));
   assert.equal(ids.length, 9);
   const board = ids.find((d) => d.endsWith('-board'));
@@ -80,8 +99,21 @@ test('--bundle makes a folder one artifact with the named entry; --only keeps ma
   writeFileSync(join(repo, 'references', 'Audit', '00 Hub.html'), `${VP}<title>Audit hub</title>`);
   writeFileSync(join(repo, 'references', 'Audit', '01 Part.html'), `${VP}<title>Part</title>`);
   let text = '';
-  main([repo, '--project', 'p', '--hub', mkdtempSync(join(tmpdir(), 'h-')), '--bundle', 'references/Audit=00 Hub.html', '--only', 'references/*', '--json'],
-    { out: (s) => (text += s), run: noGit });
+  main(
+    [
+      repo,
+      '--project',
+      'p',
+      '--hub',
+      mkdtempSync(join(tmpdir(), 'h-')),
+      '--bundle',
+      'references/Audit=00 Hub.html',
+      '--only',
+      'references/*',
+      '--json',
+    ],
+    { out: (s) => (text += s), run: noGit }
+  );
   const items = JSON.parse(text);
   assert.equal(items.length, 1);
   assert.equal(items[0].source, 'references/Audit');
