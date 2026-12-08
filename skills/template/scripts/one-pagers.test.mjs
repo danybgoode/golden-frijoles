@@ -320,3 +320,29 @@ test('the narrative template itself renders nothing but "Not written yet": no pl
     assert.doesNotMatch(md, /true today \| aspirational|\| aspirational/, `${r.name}: a label hint leaked`);
   }
 });
+
+test('with artifacts.hub set (S2.1), each sheet is published as a one-pager artifact; an unchanged re-render writes nothing', () => {
+  const root = mkdtempSync(join(tmpdir(), 'one-pagers-hub-'));
+  const env = { ...process.env, GF_PROJECT_ROOT: root, GF_ARTIFACTS_HUB: 'artifacts', GF_ARTIFACTS_PROJECT: 'cafe', CHROME_PATH: '/nonexistent' };
+  try {
+    const dir = join(root, 'Roadmap', '00-strategy');
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'pmf-narrative.md'), NARRATIVE());
+    writeFileSync(join(dir, 'north-star.md'), NORTH_STAR);
+    const first = spawnSync(process.execPath, [SCRIPT], { encoding: 'utf8', env });
+    assert.equal(first.status, 0, first.stderr + first.stdout);
+    const arts = readdirSync(join(root, 'artifacts')).filter((d) => !d.startsWith('.'));
+    assert.equal(arts.length, 3, arts.join(','));
+    const card = JSON.parse(readFileSync(join(root, 'artifacts', arts[0], 'artifact.json'), 'utf8'));
+    assert.equal(card.kind, 'one-pager');
+    assert.equal(card.status, 'current');
+    assert.match(card.lineage, /^one-pager:/);
+    const again = spawnSync(process.execPath, [SCRIPT], { encoding: 'utf8', env });
+    assert.equal(again.status, 0, again.stderr);
+    assert.equal(readdirSync(join(root, 'artifacts')).filter((d) => !d.startsWith('.')).length, 3);
+    assert.match(again.stdout, /unchanged[\s\S]*unchanged[\s\S]*unchanged/);
+    assert.ok(!readdirSync(dir).includes('one-pagers'), 'nothing written into Roadmap/ in hub mode');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

@@ -13,6 +13,7 @@
 // supersedes, then (hub mode) pulls, commits only its own paths and pushes. Zero deps.
 
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -264,6 +265,41 @@ export function pushHub({ hub, touched, title, run = git, out }) {
     out.log('! push rejected; pulling and trying once more\n');
   }
   return { code: 1 };
+}
+
+/**
+ * For generators (D8): publish rendered `files` ({ name: content }) as an artifact of `lineage`. When the current
+ * artifact of that lineage has the same content hash, nothing is written (a re-render with no change is a no-op);
+ * otherwise a new folder supersedes it and is published. Returns { code, id?, unchanged? }.
+ */
+export function publishGenerated(
+  { hub, kind, title, lineage, files, entry, summary = `${title}.`, epic = null, tags = [] },
+  { root, env = process.env, out, now = new Date(), run = git, ...deps }
+) {
+  const dir = projectDir(hub);
+  mkdirSync(dir, { recursive: true });
+  const hash = createHash('sha256');
+  for (const name of Object.keys(files).sort()) hash.update(`${name}\0${files[name]}\0`);
+  const sha = hash.digest('hex');
+  const cards = readdirSync(dir)
+    .filter((d) => existsSync(join(dir, d, 'artifact.json')))
+    .map((d) => readCard(join(dir, d)))
+    .filter((c) => c.lineage === lineage && c.status === 'current');
+  const current = cards.sort((a, b) => String(b.id).localeCompare(String(a.id)))[0];
+  if (current && current.content_sha256 === sha) return { code: 0, unchanged: true, id: current.id };
+  const id = artifactId(localDate(now), title, new Set(readdirSync(dir)));
+  const folder = join(dir, id);
+  mkdirSync(folder);
+  for (const [name, content] of Object.entries(files)) writeFileSync(join(folder, name), content);
+  const card = {
+    ...newCard({ id, title, kind, project: hub.project, repo: gitRepoSlug(root, run), created: localDate(now), entry, summary,
+      supersedes: current ? [current.id] : [], epic, tags: [...tags, 'generated'], agent: env.GF_AGENT || 'frijoles-kit', model: null }),
+    lineage,
+    content_sha256: sha,
+  };
+  writeFileSync(join(folder, 'artifact.json'), serializeCard(card));
+  const r = cmdPublish({ pos: [folder], flags: {} }, { root, env, out, now, run, ...deps });
+  return { ...r, id };
 }
 
 export function main(argv, deps = {}) {
