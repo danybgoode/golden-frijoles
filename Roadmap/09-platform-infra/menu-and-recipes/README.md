@@ -1,6 +1,6 @@
 ---
-status: in-progress   # AUTHORITATIVE epic status (SSOT) — scaffolded | in-progress | shipped | archived. Set shipped at epic close.
-phase: In review       # the executive ladder — Shaping | Locking architecture | Building | Verifying | In review | Shipped.
+status: shipped   # AUTHORITATIVE epic status (SSOT) — scaffolded | in-progress | shipped | archived. Set shipped at epic close.
+phase: Shipped       # the executive ladder — Shaping | Locking architecture | Building | Verifying | In review | Shipped.
                      # WRITTEN at each cadence event, never inferred. Shipped = merged AND deployed.
 slug: menu-and-recipes
 title: "The menu: modules and recipes"
@@ -35,6 +35,10 @@ satisfied_min_score: null   # the score (1–5) a satisfaction_rated answer need
 build_order: 104     # integer position in the ONE global build sequence — the SSOT once the epic
                      # exists (the seed's value is only a fallback). Fill it in at the betting
                      # table; plain integers, no "#2a" suffixes. See 00-ideas/README.md → Ordering.
+actual_usd: 9.4
+actual_mtok: 34.9
+actual_models: "claude-opus-5-5 ≈$9.40"
+actual_basis: "this machine · 2026-12-08 · 1 session · prices 2026-10-02"
 ---
 
 # Epic: The menu: modules and recipes
