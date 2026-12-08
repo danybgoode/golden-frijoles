@@ -2516,3 +2516,16 @@ one-liner + why + date shape.
   must post its own 🚀: `notify-telegram.yml`'s `deployment_status` trigger never fires for it.
 - **A pull deploy can only be proved by what the live site says.** The workflow waits for `x-gf-revision` (the merge)
   AND `x-gf-site` (the proxy file's version) AND a 200; anything less let a rejected proxy file or a 500 report green.
+
+### Porting a tool that already runs, and the kit's release chain (artifacts-in-the-kit, 2026-12-08)
+- **When a review names a path escape, grep every place a user value becomes a path before calling it fixed.** The
+  hub fix closed `resolveHub`; the verifier then found the same class in `artifacts-adopt --project` and in
+  `supersedes` ids. One shared `assertProjectName` plus an id check on every list entry closed the class.
+- **Never leave `--disable-web-security` on a headless browser that loads someone's HTML.** To measure a file:// page
+  in a frame, put it in a `srcdoc` iframe (same origin as the probe) and pass no relaxing flags. Headless Chrome will
+  not size a window below 500 px, so a "375 px window" probe silently measures at 500.
+- **A port with a live original has a free oracle: diff the two reports on real data.** Byte-identical output on 99
+  artifacts caught three porting slips before any reviewer did.
+- **Kit release files go stale in a chain: vendor → checksums → plugin-release.** A change to a template lib the hooks
+  vendor (`lib/config*.mjs`) needs `render-hook-vendor`, which changes `SHA256SUMS`, which changes
+  `plugin-release.generated.ts`. Run all three, in that order, before pushing.

@@ -607,6 +607,12 @@ independently shippable slice of value.
 
   A source is named only when two disagree (`⚑`). A shipped epic reads ✓ and N of N. The 5-hour line is a meter, to
   the minute. Every colour and glyph is pinned by a test. Interactive walkthrough owed to Daniel.
+- ✅ [Artifacts in the kit](09-platform-infra/artifacts-in-the-kit/README.md) — **shipped 2026-12-08** (#476, #477,
+  plugin + kit 1.18.0). Rule #7 is in the kit: `frijoles-kit artifact new <kind> "title"` scaffolds a carded artifact
+  from one of ten phone-first templates, `artifact check` is the hub's check.py ported, and `artifact publish` checks,
+  measures at 375 px in a local Chrome (normal web security), thumbnails, supersedes the old version and pushes only its
+  own paths to the private hub. `artifacts-adopt` moves an old home in; the one-pagers and sketch generators publish
+  to the hub, and an unchanged re-render is a no-op. Intent answer owed to Daniel.
 - ✅ [Off Vercel: production on our own box](09-platform-infra/off-vercel-hosting/README.md)
   — **shipped 2026-11-02** (#444, #446, S3). goldenfrijoles.com runs as one Docker image on the shared Oracle VM behind
   Cloudflare, after three days of 402 from a paused Vercel Hobby account. Merging to `main` is still the deploy: CI
@@ -700,6 +706,9 @@ independently shippable slice of value.
 
 ## Recent highlights
 
+- **2026-12-08**: `artifacts-in-the-kit` **shipped** (quote $15–33 → ≈$31.56). Every artifact an agent makes now has
+  one home and one command to put it there. The port was checked against the hub's own scripts on 99 real artifacts;
+  the verifier found the path-escape class in two more places and a Chrome flag that let a page read local files.
 - **2026-11-02**: `off-vercel-hosting` **shipped** (quote $15–33 → ≈$33). goldenfrijoles.com is back, on our own Oracle
   VM: one Docker image, pulled by digest on every merge, behind Cloudflare with origin pulls. Leaving Vercel meant
   finding the eleven places it had been deciding "am I production?" and one header the proxy trusted from anyone.

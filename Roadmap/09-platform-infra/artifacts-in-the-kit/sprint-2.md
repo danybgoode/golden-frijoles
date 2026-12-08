@@ -46,9 +46,11 @@ stories:
 
 **Status:** ✅ built, in review
 
+**Merged:** https://github.com/danybgoode/golden-frijoles/pull/477 (squash `ad84ac5`, 2026-12-08); every story below is in that one commit.
+
 ## Stories
 
-### Story 2.1 — Strategy one-pagers publish themselves ✅ `1b96c1b`
+### Story 2.1 — Strategy one-pagers publish themselves ✅ (in `ad84ac5`)
 **As a** founder whose strategy coach renders the three one-pagers, **I want** them published to the hub as one-pager
 artifacts, superseding the last render, **so that** they're on my phone and never drift as stale copies in the repo.
 **Build:** `one-pagers.mjs`: when `artifacts.hub` resolves and no `--out` is given, each sheet (canvas, persona poster,
@@ -60,7 +62,7 @@ file and re-running supersedes exactly that sheet. `one-pagers.test.mjs` keeps p
 and the supersede.
 **Risk:** low
 
-### Story 2.2 — Refine's sketches publish with their epic ✅ `a0cf21e`
+### Story 2.2 — Refine's sketches publish with their epic ✅ (in `ad84ac5`)
 **As a** founder reviewing a refined idea, **I want** `sketch-render --artifact` to publish the sketch, tagged with its
 epic, **so that** I see the sketch next to the epic instead of in a temp file.
 **Build:** `sketch-render.mjs <seed> --artifact`: renders as today, then `artifact new sketch "Sketch: <title>" --epic
@@ -70,7 +72,7 @@ epic, **so that** I see the sketch next to the epic instead of in a temp file.
 supersedes the first; `sketch-render.test.mjs` still passes.
 **Risk:** low
 
-### Story 2.3 — artifacts-adopt moves into the kit ✅ `1a831a7`
+### Story 2.3 — artifacts-adopt moves into the kit ✅ (in `ad84ac5`)
 **As a** kit user with artifacts scattered across a repo, **I want** the hub's adopt tool as a kit command, dry run by
 default, **so that** I can bring my own homes into one place the way we did on 2026-12-07.
 **Build:** `template/scripts/artifacts-adopt.mjs`, a port of the hub's `scripts/adopt.py`: the homes table, html + md where
@@ -83,7 +85,7 @@ page, a `node_modules` folder) the dry run prints the same plan `adopt.py` print
 writes cards that `artifact check` passes; nothing in the source repo changes.
 **Risk:** low
 
-### Story 2.4 — Ten kind templates, taken from our best ✅ `81a196a`
+### Story 2.4 — Ten kind templates, taken from our best ✅ (in `ad84ac5`)
 **As an** agent starting an artifact, **I want** a phone-first starting page for each of the ten kinds, **so that** I fill
 out and adapt a proven layout instead of starting blank.
 **Build:** `template/scripts/artifact-templates/{report,prototype,mockup,deck,one-pager,sketch,creative,brand,release,kickoff}.html`
@@ -95,7 +97,7 @@ placeholders `artifact new` fills. Replaces S1.2's placeholders.
 with no overflow (the opt-in Chrome test loops all ten).
 **Risk:** low
 
-### Story 2.5 — The rule in every new project, and the release ✅ `36b63bd`
+### Story 2.5 — The rule in every new project, and the release ✅ (in `ad84ac5`)
 **As an** agent in a project that adopts Golden Frijoles, **I want** rule #7 in AGENTS.md from day one and setup routing me
 to `artifact new`, **so that** I follow it without anyone telling me.
 **Build:** `template/AGENTS.md` gains rule #7 worded around `artifacts.hub` (hub or in-repo); `init.mjs`'s marked block
@@ -132,3 +134,11 @@ Env: your Mac with the released kit; `~/dobby/golden-frijoles` (hub configured) 
    → the agent uses `artifact new` / `publish`; the mockup appears in the hub.
 
 If any step fails, note the step number + what you saw — that's the bug report.
+
+**Smoke run 2026-12-08 (builder, kit 1.18.0):** 1 ✅ three one-pagers published (hub `4feafbf`, `10e569f`, `d9572fe`) ·
+2 ✅ all three `unchanged`, no commit · 3 ✅ `board-sinks-and-scrumban` sketch, `epic` on its card, pushed `4a2d2f1`; a
+re-render prints `unchanged` (the first seed tried, `account-from-the-terminal`, has a pre-sketch-specs block that no
+longer parses: unrelated) · 4 ✅ dry-run table, 3 to copy, nothing written · 5 ✅ deck starter, `390 px ok`, pushed
+`4661016`, then archived (`583d334`) · 6 ⏳ owed to Daniel (a fresh agent session in another project). Hub after:
+kit `artifact check --all` and `check.py` both `ok · 105 artifact(s) · 19 warning(s)`.
+

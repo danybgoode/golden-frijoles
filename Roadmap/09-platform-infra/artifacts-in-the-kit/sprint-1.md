@@ -39,9 +39,11 @@ stories:
 
 **Status:** ✅ built, in review
 
+**Merged:** https://github.com/danybgoode/golden-frijoles/pull/477 (squash `ad84ac5`, 2026-12-08); every story below is in that one commit.
+
 ## Stories
 
-### Story 1.1 — Where artifacts go: artifacts.hub, asked once ✅ `4626c31`
+### Story 1.1 — Where artifacts go: artifacts.hub, asked once ✅ (in `ad84ac5`)
 **As an** agent in any Golden Frijoles project, **I want** one setting that says where artifacts live, asked the first
 time it's needed, **so that** I never guess a folder, and a stranger can choose a private repo or in-repo `artifacts/`.
 **Build:** an `artifacts` section in `lib/config.mjs` `SECTIONS`; registry rows `artifacts.hub` (askWhen
@@ -54,7 +56,7 @@ question once; after `config set artifacts.hub ~/dobby/artifacts` it resolves to
 `.gitignore` line exactly once. Unit tests cover env override, config, missing, in-repo, `~`.
 **Risk:** low
 
-### Story 1.2 — artifact new <kind> "title" ✅ `158e5e7`
+### Story 1.2 — artifact new <kind> "title" ✅ (in `ad84ac5`)
 **As an** agent asked to make a mockup, report or deck, **I want** one command that creates the folder, the card and the
 kind's starting page, **so that** every artifact starts in the right place with a valid card.
 **Build:** `lib/artifact-card.mjs` — the ONE definition: `SCHEMA = 'gf-artifact/1'`, the ten `KINDS`, the four `STATUSES`,
@@ -68,7 +70,7 @@ check` on it passes; running it twice gives `-2`; `artifact new poster "x"` exit
 `artifactId`, `slugify` (accents, punctuation, length 60), `newCard`.
 **Risk:** low
 
-### Story 1.3 — artifact check: the hub's rules in the kit ✅ `68c137b`
+### Story 1.3 — artifact check: the hub's rules in the kit ✅ (in `ad84ac5`)
 **As an** agent about to publish, **I want** the same checks the hub's `check.py` runs, in Node, with tests, **so that** a
 bad card, an oversized page or a key-shaped string never reaches the hub.
 **Build:** `lib/artifact-check.mjs` (pure, takes a reader): card fields/values, id = folder, project = parent, entry
@@ -81,7 +83,7 @@ warnings); fixtures pin: a valid card, an invalid card (each error message), a p
 `demo` one (ignored), a 4.5 MB page that is 4.4 MB base64 (passes), a superseded-but-current pair (error).
 **Risk:** high (the secret scan is a security boundary)
 
-### Story 1.4 — artifact publish: check, render, thumbnail, supersede, push ✅ `9efa7aa`
+### Story 1.4 — artifact publish: check, render, thumbnail, supersede, push ✅ (in `ad84ac5`)
 **As an** agent who finished an artifact, **I want** one command that checks it, proves it on a phone width, makes its
 thumbnail and pushes only its own files, **so that** it's on the hub (and in Tally) within minutes, and old versions are
 marked superseded.
@@ -126,3 +128,9 @@ Env: your Mac, any project with `golden-frijoles.config.json` (e.g. `~/dobby/tal
 6. Clean up: set the card's status to `archived` and publish again (or delete the folder in a hub commit).
 
 If any step fails, note the step number + what you saw — that's the bug report.
+
+**Smoke run 2026-12-08 (builder, `npx -y @golden-frijoles/kit@1.18.0`, hub set by `GF_ARTIFACTS_HUB`):** 1 ✅
+`tally/2026-12-08-smoke-test/` · 2 ✅ `ok · 1 artifact(s)` · 3 ✅ starter page readable · 4 ✅ `✓ card ok · 390 px ok ·
+thumb · pushed 79fa670`, thumb.png 14 KB · 5 ✅ on GitHub, `status: current` · 6 ✅ archived and republished (`d0be9a4`),
+status stays `archived`. Step 1's "asks once" was not exercised (the env var answered it).
+
