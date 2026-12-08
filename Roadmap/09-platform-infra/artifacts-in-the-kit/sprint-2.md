@@ -21,7 +21,7 @@ stories:
     risk: low
     status: done
   - id: S2.3
-    title: "artifacts adopt moves into the kit"
+    title: "artifacts-adopt moves into the kit"
     as_a: "a kit user with artifacts scattered across a repo"
     i_want: "the hub's adopt tool as a kit command, dry run by default"
     so_that: "I can bring my own homes into one place the way we did on 2026-12-07"
@@ -70,7 +70,7 @@ epic, **so that** I see the sketch next to the epic instead of in a temp file.
 supersedes the first; `sketch-render.test.mjs` still passes.
 **Risk:** low
 
-### Story 2.3 — artifacts adopt moves into the kit ✅ `1a831a7`
+### Story 2.3 — artifacts-adopt moves into the kit ✅ `1a831a7`
 **As a** kit user with artifacts scattered across a repo, **I want** the hub's adopt tool as a kit command, dry run by
 default, **so that** I can bring my own homes into one place the way we did on 2026-12-07.
 **Build:** `template/scripts/artifacts-adopt.mjs`, a port of the hub's `scripts/adopt.py`: the homes table, html + md where

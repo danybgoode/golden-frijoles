@@ -172,3 +172,11 @@ test('real Chrome: a template renders at 390 px without overflow and gets a thum
   assert.equal(r.code, 0, o.out + o.errText);
   assert.deepEqual(r.steps.slice(0, 3), ['card ok', '390 px ok', 'thumb']);
 });
+
+test('publish refuses a card that supersedes an id that does not exist (cross-review)', () => {
+  const { proj, env } = setup();
+  const a = cmdNew(parseArgs(['report', 'Orphan', '--supersedes', '2026-01-01-ghost']), { root: proj, env, out: sink(), run: g });
+  const o = sink();
+  assert.equal(cmdPublish(parseArgs([a.id]), { root: proj, env, out: o, run: g, chrome: null }).code, 1);
+  assert.match(o.errText, /supersedes '2026-01-01-ghost'/);
+});

@@ -196,7 +196,12 @@ export function cmdPublish(
     return { code: 1 };
   }
   const olds = (card.supersedes ?? []).filter((o) => existsSync(join(parent, o, 'artifact.json')));
-  for (const o of card.supersedes ?? []) if (!olds.includes(o)) out.log(`! supersedes '${o}', which isn't here (archived?)\n`);
+  const archive = hub.mode === 'hub' ? join(hub.dir, '_archive', hub.project) : join(projectDir(hub), '_archive');
+  const missing = (card.supersedes ?? []).filter((o) => !olds.includes(o) && !existsSync(join(archive, o)));
+  if (missing.length) {
+    out.err(`✗ supersedes ${missing.map((m) => `'${m}'`).join(', ')}, which isn't here or in _archive/. Not published.\n`);
+    return { code: 1 };
+  }
   // 2. render at phone width + thumbnail, when a browser is there
   const steps = ['card ok'];
   if (!flags['no-render'] && /\.html?$/i.test(card.entry)) {
