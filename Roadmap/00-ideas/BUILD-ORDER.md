@@ -5,7 +5,7 @@
 
 # Build order — the six stages
 
-> **Generated 2026-12-01 — do not hand-edit.** One stage per initiative, decided in one place
+> **Generated 2026-12-08 — do not hand-edit.** One stage per initiative, decided in one place
 > (`scripts/lib/stage.mjs`): Backlog · Refining · Ready · Building · QA · Shipped.
 > This committed file reads the docs alone, so **Building and QA are not here** — they are facts git
 > and GitHub hold. For the live board run `node scripts/build-order.mjs --live`, or open the Hub board.
@@ -15,7 +15,7 @@
 _seeds with no pitch yet._
 
 - [Agent full control: every project, every verb, keys that do not silently expire](seeds/agent-full-control.md) — 09 Platform Infra · seed · Feature · risk: High · _docs: status raw_
-- [undefined](seeds/undefined.md) — seed · Feature · _docs: status raw_
+- [Pod report evidence tables on the design system](seeds/pod-report-tables-on-the-design-system.md) — 02 Commercial · seed · Chore · risk: Low · _docs: status raw_
 - [Verify for projects: the verification depth ladder offered to every project](seeds/verify-for-projects.md) — 09 Platform Infra · seed · Feature · risk: High · _docs: status raw_
 
 ## Refining (1)
