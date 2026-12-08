@@ -3,7 +3,7 @@ epic: artifacts-in-the-kit
 sprint: 1
 title: "The commands: config, new, check, publish"
 risk: high
-phase: Building
+phase: In review
 stories_total: 4
 stories:
   - id: S1.1
@@ -12,36 +12,36 @@ stories:
     i_want: "one setting that says where artifacts live, asked the first time it's needed"
     so_that: "I never guess a folder, and a stranger can choose a private repo or in-repo artifacts/"
     risk: low
-    status: planned
+    status: done
   - id: S1.2
     title: "artifact new <kind> \"title\""
     as_a: "an agent asked to make a mockup, report or deck"
     i_want: "one command that creates the folder, the card and the kind's starting page"
     so_that: "every artifact starts in the right place with a valid card"
     risk: low
-    status: planned
+    status: done
   - id: S1.3
     title: "artifact check: the hub's rules in the kit"
     as_a: "an agent about to publish"
     i_want: "the same checks the hub's check.py runs, in Node, with tests"
     so_that: "a bad card, an oversized page or a key-shaped string never reaches the hub"
     risk: high
-    status: planned
+    status: done
   - id: S1.4
     title: "artifact publish: check, render, thumbnail, supersede, push"
     as_a: "an agent who finished an artifact"
     i_want: "one command that checks it, proves it on a phone width, makes its thumbnail and pushes only its own files"
     so_that: "it's on the hub (and in Tally) within minutes, and old versions are marked superseded"
     risk: high
-    status: planned
+    status: done
 ---
 # Artifacts in the kit — Sprint 1: The commands: config, new, check, publish
 
-**Status:** ⬜ not started
+**Status:** ✅ built, in review
 
 ## Stories
 
-### Story 1.1 — Where artifacts go: artifacts.hub, asked once
+### Story 1.1 — Where artifacts go: artifacts.hub, asked once ✅ `4626c31`
 **As an** agent in any Golden Frijoles project, **I want** one setting that says where artifacts live, asked the first
 time it's needed, **so that** I never guess a folder, and a stranger can choose a private repo or in-repo `artifacts/`.
 **Build:** an `artifacts` section in `lib/config.mjs` `SECTIONS`; registry rows `artifacts.hub` (askWhen
@@ -54,7 +54,7 @@ question once; after `config set artifacts.hub ~/dobby/artifacts` it resolves to
 `.gitignore` line exactly once. Unit tests cover env override, config, missing, in-repo, `~`.
 **Risk:** low
 
-### Story 1.2 — artifact new <kind> "title"
+### Story 1.2 — artifact new <kind> "title" ✅ `158e5e7`
 **As an** agent asked to make a mockup, report or deck, **I want** one command that creates the folder, the card and the
 kind's starting page, **so that** every artifact starts in the right place with a valid card.
 **Build:** `lib/artifact-card.mjs` — the ONE definition: `SCHEMA = 'gf-artifact/1'`, the ten `KINDS`, the four `STATUSES`,
@@ -68,7 +68,7 @@ check` on it passes; running it twice gives `-2`; `artifact new poster "x"` exit
 `artifactId`, `slugify` (accents, punctuation, length 60), `newCard`.
 **Risk:** low
 
-### Story 1.3 — artifact check: the hub's rules in the kit
+### Story 1.3 — artifact check: the hub's rules in the kit ✅ `68c137b`
 **As an** agent about to publish, **I want** the same checks the hub's `check.py` runs, in Node, with tests, **so that** a
 bad card, an oversized page or a key-shaped string never reaches the hub.
 **Build:** `lib/artifact-check.mjs` (pure, takes a reader): card fields/values, id = folder, project = parent, entry
@@ -81,7 +81,7 @@ warnings); fixtures pin: a valid card, an invalid card (each error message), a p
 `demo` one (ignored), a 4.5 MB page that is 4.4 MB base64 (passes), a superseded-but-current pair (error).
 **Risk:** high (the secret scan is a security boundary)
 
-### Story 1.4 — artifact publish: check, render, thumbnail, supersede, push
+### Story 1.4 — artifact publish: check, render, thumbnail, supersede, push ✅ `9efa7aa`
 **As an** agent who finished an artifact, **I want** one command that checks it, proves it on a phone width, makes its
 thumbnail and pushes only its own files, **so that** it's on the hub (and in Tally) within minutes, and old versions are
 marked superseded.

@@ -30,7 +30,7 @@ _scaffolded (or a fixed-scope seed), in build order — pull from the top._
 
 - [SEO library, batch 2](../02-commercial/seo-library-batch-2/README.md) — #103 · 02 Commercial · 2/3 stories · risk: Low · appetite S · _docs: status in-progress_
 - [Traffic relaunch](../02-commercial/traffic-relaunch/README.md) — #104 · 02 Commercial · 6/7 stories · risk: High · appetite M · _docs: status in-progress_
-- [Artifacts in the kit](../09-platform-infra/artifacts-in-the-kit/README.md) — #105 · 09 Platform Infra · 0/9 stories · risk: High · appetite M · _docs: status scaffolded_
+- [Artifacts in the kit](../09-platform-infra/artifacts-in-the-kit/README.md) — #105 · 09 Platform Infra · 9/9 stories · risk: High · appetite M · _docs: status in-progress_
 - [Claude Code screensavers, the hook to the rest](../09-platform-infra/screensavers/README.md) — #106 · 09 Platform Infra · 0/6 stories · risk: Low · appetite S · _docs: status in-progress_
 - [Night garden, in the shared design system](../02-commercial/night-garden-design-system/README.md) — #107 · 02 Commercial · 0/8 stories · risk: Low · appetite M · _docs: status scaffolded_
 - [Plain Outcome: one vocabulary and one lifecycle across the plugin, the repo and the console](../09-platform-infra/plain-outcome-rename/README.md) — #108 · 09 Platform Infra · 0/12 stories · risk: High · appetite L · _docs: status scaffolded_

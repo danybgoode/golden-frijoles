@@ -3,7 +3,7 @@ epic: artifacts-in-the-kit
 sprint: 2
 title: "Generators, adopt, templates and the rule"
 risk: high
-phase: Shaping
+phase: In review
 stories_total: 5
 stories:
   - id: S2.1
@@ -12,43 +12,43 @@ stories:
     i_want: "them published to the hub as one-pager artifacts, superseding the last render"
     so_that: "they're on my phone and never drift as stale copies in the repo"
     risk: low
-    status: planned
+    status: done
   - id: S2.2
     title: "Refine's sketches publish with their epic"
     as_a: "a founder reviewing a refined idea"
     i_want: "sketch-render --artifact to publish the sketch, tagged with its epic"
     so_that: "I see the sketch next to the epic instead of in a temp file"
     risk: low
-    status: planned
+    status: done
   - id: S2.3
     title: "artifacts adopt moves into the kit"
     as_a: "a kit user with artifacts scattered across a repo"
     i_want: "the hub's adopt tool as a kit command, dry run by default"
     so_that: "I can bring my own homes into one place the way we did on 2026-12-07"
     risk: low
-    status: planned
+    status: done
   - id: S2.4
     title: "Ten kind templates, taken from our best"
     as_a: "an agent starting an artifact"
     i_want: "a phone-first starting page for each of the ten kinds"
     so_that: "I fill out and adapt a proven layout instead of starting blank"
     risk: low
-    status: planned
+    status: done
   - id: S2.5
     title: "The rule in every new project, and the release"
     as_a: "an agent in a project that adopts Golden Frijoles"
     i_want: "rule #7 in AGENTS.md from day one and setup routing me to artifact new"
     so_that: "I follow it without anyone telling me"
     risk: high
-    status: planned
+    status: done
 ---
 # Artifacts in the kit — Sprint 2: Generators, adopt, templates and the rule
 
-**Status:** ⬜ not started
+**Status:** ✅ built, in review
 
 ## Stories
 
-### Story 2.1 — Strategy one-pagers publish themselves
+### Story 2.1 — Strategy one-pagers publish themselves ✅ `1b96c1b`
 **As a** founder whose strategy coach renders the three one-pagers, **I want** them published to the hub as one-pager
 artifacts, superseding the last render, **so that** they're on my phone and never drift as stale copies in the repo.
 **Build:** `one-pagers.mjs`: when `artifacts.hub` resolves and no `--out` is given, each sheet (canvas, persona poster,
@@ -60,7 +60,7 @@ file and re-running supersedes exactly that sheet. `one-pagers.test.mjs` keeps p
 and the supersede.
 **Risk:** low
 
-### Story 2.2 — Refine's sketches publish with their epic
+### Story 2.2 — Refine's sketches publish with their epic ✅ `a0cf21e`
 **As a** founder reviewing a refined idea, **I want** `sketch-render --artifact` to publish the sketch, tagged with its
 epic, **so that** I see the sketch next to the epic instead of in a temp file.
 **Build:** `sketch-render.mjs <seed> --artifact`: renders as today, then `artifact new sketch "Sketch: <title>" --epic
@@ -70,7 +70,7 @@ epic, **so that** I see the sketch next to the epic instead of in a temp file.
 supersedes the first; `sketch-render.test.mjs` still passes.
 **Risk:** low
 
-### Story 2.3 — artifacts adopt moves into the kit
+### Story 2.3 — artifacts adopt moves into the kit ✅ `1a831a7`
 **As a** kit user with artifacts scattered across a repo, **I want** the hub's adopt tool as a kit command, dry run by
 default, **so that** I can bring my own homes into one place the way we did on 2026-12-07.
 **Build:** `template/scripts/artifacts-adopt.mjs`, a port of the hub's `scripts/adopt.py`: the homes table, html + md where
@@ -83,7 +83,7 @@ page, a `node_modules` folder) the dry run prints the same plan `adopt.py` print
 writes cards that `artifact check` passes; nothing in the source repo changes.
 **Risk:** low
 
-### Story 2.4 — Ten kind templates, taken from our best
+### Story 2.4 — Ten kind templates, taken from our best ✅ `81a196a`
 **As an** agent starting an artifact, **I want** a phone-first starting page for each of the ten kinds, **so that** I fill
 out and adapt a proven layout instead of starting blank.
 **Build:** `template/scripts/artifact-templates/{report,prototype,mockup,deck,one-pager,sketch,creative,brand,release,kickoff}.html`
@@ -95,7 +95,7 @@ placeholders `artifact new` fills. Replaces S1.2's placeholders.
 with no overflow (the opt-in Chrome test loops all ten).
 **Risk:** low
 
-### Story 2.5 — The rule in every new project, and the release
+### Story 2.5 — The rule in every new project, and the release ✅ `36b63bd`
 **As an** agent in a project that adopts Golden Frijoles, **I want** rule #7 in AGENTS.md from day one and setup routing me
 to `artifact new`, **so that** I follow it without anyone telling me.
 **Build:** `template/AGENTS.md` gains rule #7 worded around `artifacts.hub` (hub or in-repo); `init.mjs`'s marked block
