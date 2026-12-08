@@ -271,6 +271,7 @@ test("put: a built folder becomes the lineage's current version; unchanged is a 
   const VPm = '<meta name="viewport" content="width=device-width">';
   writeFileSync(join(build, 'index.html'), `${VPm}<img src="img/a.png">v1`);
   writeFileSync(join(build, 'img', 'a.png'), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 1, 2, 255]));
+  writeFileSync(join(build, 'img', 'thumb.png'), 'a page image that happens to be called thumb');
   writeFileSync(join(build, '.DS_Store'), 'x');
   writeFileSync(join(proj, 'secret.txt'), 'outside the build');
   symlinkSync(join(proj, 'secret.txt'), join(build, 'leak.txt'));
@@ -315,6 +316,7 @@ test("put: a built folder becomes the lineage's current version; unchanged is a 
   );
   assert.ok(!existsSync(join(dir, '.DS_Store')), 'dotfiles are not copied');
   assert.ok(!existsSync(join(dir, 'leak.txt')), 'a symlink is never followed into the hub');
+  assert.ok(existsSync(join(dir, 'img', 'thumb.png')), 'only the TOP-level thumb/card names are reserved');
   const card = JSON.parse(readFileSync(join(dir, 'artifact.json'), 'utf8'));
   assert.deepEqual(card.supersedes, ['2026-12-01-proposal']);
   assert.deepEqual(card.tags, ['medianoche', 'client', 'generated']);
@@ -366,4 +368,38 @@ test('put: a single file is its own entry; a missing --from, entry or lineage is
     }).code,
     2
   );
+});
+
+test('put: a symlinked --from is refused; a version that fails its checks leaves no folder behind', () => {
+  const { hub, proj, env } = setup();
+  writeFileSync(join(proj, 'real.html'), '<meta name="viewport" content="width=device-width">ok');
+  symlinkSync(join(proj, 'real.html'), join(proj, 'link.html'));
+  const o = sink();
+  assert.equal(
+    cmdPut(parseArgs(['report', 'L', '--lineage', 'l', '--from', 'link.html']), {
+      root: proj,
+      env,
+      out: o,
+      run: g,
+    }).code,
+    2
+  );
+  assert.match(o.errText, /is a symlink/);
+  writeFileSync(
+    join(proj, 'bad.html'),
+    '<meta name="viewport" content="width=device-width">sk_live_ABCDEFGHIJKLMNOPQRSTUV'
+  );
+  mkdirSync(join(hub, 'demo'), { recursive: true });
+  const before = readdirSync(join(hub, 'demo')).length;
+  for (let i = 0; i < 2; i++) {
+    const r = cmdPut(parseArgs(['report', 'Bad', '--lineage', 'bad', '--from', 'bad.html']), {
+      root: proj,
+      env,
+      out: sink(),
+      run: g,
+      ...okBrowser,
+    });
+    assert.equal(r.code, 1);
+  }
+  assert.equal(readdirSync(join(hub, 'demo')).length, before, 'no draft folders left in the hub');
 });

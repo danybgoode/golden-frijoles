@@ -4,6 +4,7 @@
 //   frijoles-kit artifact new <kind> "<title>" [--supersedes <id>] [--epic <slug>] [--summary "<one sentence>"]
 //   frijoles-kit artifact check [<id>…] [--all]      this project's artifacts (--all: the whole hub)
 //   frijoles-kit artifact publish <id|path> [--no-render] [--no-push]
+//   frijoles-kit artifact put <kind> "<title>" --lineage <key> --from <file|dir>   a generator's build, as a new version
 //   frijoles-kit artifact rule                        the line to put in this project's agent doc
 //   frijoles-kit artifact kinds                       the ten kinds and what each is for
 //
@@ -20,6 +21,7 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
+  rmSync,
   statSync,
   writeFileSync,
 } from 'node:fs';
@@ -402,10 +404,18 @@ export function publishGenerated(
   };
   writeFileSync(join(folder, 'artifact.json'), serializeCard(card));
   const r = cmdPublish({ pos: [folder], flags: {} }, { root, env, out, now, run, ...deps });
+  // A version that failed its checks never reached git: remove it, so the next run does not stack up -2, -3 folders.
+  if (
+    r.code !== 0 &&
+    !r.sha &&
+    run(dir, ['ls-files', '--error-unmatch', '--', join(folder, 'artifact.json')]).status !== 0
+  )
+    rmSync(folder, { recursive: true, force: true });
   return { ...r, id };
 }
 
-const PUT_SKIP = new Set(['node_modules', '.git', 'artifact.json', 'thumb.png', 'thumb.webp']);
+const PUT_SKIP = new Set(['node_modules', '.git']); // at any depth
+const PUT_SKIP_TOP = new Set(['artifact.json', 'thumb.png', 'thumb.webp']); // the card's own names, top level only
 
 /** Read `from` (a file, or a folder walked recursively) into { relPath: Buffer }. Dotfiles, node_modules and symlinks are skipped. */
 export function readFrom(from) {
@@ -419,7 +429,7 @@ export function readFrom(from) {
   }
   const walk = (dir, prefix) => {
     for (const name of readdirSync(dir).sort()) {
-      if (name.startsWith('.') || PUT_SKIP.has(name)) continue;
+      if (name.startsWith('.') || PUT_SKIP.has(name) || (prefix === '' && PUT_SKIP_TOP.has(name))) continue;
       const p = join(dir, name);
       const st = lstatSync(p); // never follow a symlink: it could pull a file from anywhere on disk into the hub
       if (st.isSymbolicLink()) continue;
