@@ -116,13 +116,13 @@ export function siteFor(sites, folder, id = '') {
   return null;
 }
 
-/** Pure — the VM tenant whose TENANTS.md row names this repo (`danybgoode/<repo>` or `~/dobby/<folder>`). */
+/** Pure — the VM tenant whose TENANTS.md row names this repo (`owner/<repo>`, or a local path ending in `/<folder>`). */
 export function tenantFor(tenantsMd, { repo, folder }) {
   for (const line of String(tenantsMd ?? '').split('\n')) {
     if (!line.startsWith('| **')) continue;
     const cells = line.split('|');
     const where = cells[2] ?? '';
-    if ((repo && where.includes(`\`${repo}\``)) || (folder && where.includes(`~/dobby/${folder}\``))) {
+    if ((repo && where.includes(`\`${repo}\``)) || (folder && where.includes(`/${folder}\``))) {
       const m = /\*\*([^*]+)\*\*/.exec(cells[1] ?? '');
       return m ? m[1].trim() : null;
     }
@@ -139,7 +139,8 @@ export function envWhere(has) {
     out.push({ where: 'the VM', note: 'deploy/oci: the env file beside the tenant' });
   if (has('wrangler.toml') || has('wrangler.jsonc'))
     out.push({ where: 'Cloudflare', note: 'wrangler secrets' });
-  if (has('vercel.json') || has('.vercel')) out.push({ where: 'Vercel', note: 'project env' });
+  // Vercel only when this checkout is linked to a project (.vercel/project.json): a leftover vercel.json proves nothing.
+  if (has('.vercel/project.json')) out.push({ where: 'Vercel', note: 'project env' });
   if (has('.github/workflows'))
     out.push({ where: 'GitHub Actions', note: 'repository secrets and variables' });
   return out;
@@ -147,7 +148,7 @@ export function envWhere(has) {
 
 /**
  * A first card from what this machine knows: the git remote, Tally's sites.json and oracle-edge's TENANTS.md (both
- * looked for beside this repo in ~/dobby, or at GF_TALLY_SITES / GF_TENANTS_MD). Returns { card, sources }.
+ * looked for in sibling folders `tally/` and `oracle-edge/` beside the repo, or at GF_TALLY_SITES / GF_TENANTS_MD). Returns { card, sources }.
  */
 export function gather({ root, env = process.env, run, configId = '' }) {
   const folder = basename(root);
