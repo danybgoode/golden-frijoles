@@ -124,7 +124,7 @@ Env: your Mac with the released kit; `~/dobby/golden-frijoles` (hub configured) 
    → `nothing changed`; no new commit on the hub.
 3. Run `npx -y @golden-frijoles/kit@<new> sketch-render Roadmap/00-ideas/seeds/<any seed with a surface block>.md --artifact`
    → a `sketch` artifact with that epic in its card, pushed.
-4. Run `npx -y @golden-frijoles/kit@<new> artifacts adopt ~/dobby/editorial-panfleto --project editorial-panfleto`
+4. Run `npx -y @golden-frijoles/kit@<new> artifacts-adopt ~/dobby/editorial-panfleto --project editorial-panfleto`
    → a dry-run table; nothing written.
 5. Run `npx -y @golden-frijoles/kit@<new> artifact new deck "Smoke deck"` and open its `index.html` on the phone (via the hub after publish)
    → a readable deck starter at phone width.

@@ -83,7 +83,7 @@ its rules into the kit rather than inventing new ones. Configuration goes throug
 | 1 | S1.4 `artifact publish`: check, render, thumbnail, supersede, push | high |
 | 2 | S2.1 Strategy one-pagers publish themselves | low |
 | 2 | S2.2 Refine's sketches publish with their epic | low |
-| 2 | S2.3 `artifacts adopt` moves into the kit | low |
+| 2 | S2.3 `artifacts-adopt` moves into the kit | low |
 | 2 | S2.4 Ten kind templates, taken from our best | low |
 | 2 | S2.5 The rule in every new project, and the release | high |
 
@@ -104,15 +104,22 @@ its rules into the kit rather than inventing new ones. Configuration goes throug
 - **D4 · Card.** `gf-artifact/1` exactly as the hub's README; `thumb.png` (Chrome writes PNG; WebP is out of v1) is the
   thumbnail name; the checker also accepts the hub's existing `thumb.webp`.
 - **D5 · Check parity.** `artifact check` reproduces `check.py`'s verdicts on the 99-artifact hub (same totals, same
-  warnings). The kit becomes the source of truth; `check.py` becomes a pointer only after the release is on npm.
+  warnings). The kit becomes the source of truth; `check.py` becomes a pointer only after the release is on npm. Two
+  deliberate differences (verifier, #477): a project folder's `README.md` is not a loose file, and `_private/` is
+  checked as a folder of artifacts, secret scan included, in hub and in-repo mode alike (check.py reads it as one
+  artifact missing its card). A `supersedes` entry must be an artifact id, never a path.
 - **D6 · Browser.** `findChrome` tries `CHROME_PATH`, the macOS bundles (Google Chrome, Chromium, Canary), then
-  `google-chrome`, `google-chrome-stable`, `chromium`, `chromium-browser` on `PATH`. Overflow = a temp probe page with a
-  375 px iframe read through `--headless=new --allow-file-access-from-files --dump-dom` (proven 2026-12-07); thumbnail =
+  `google-chrome`, `google-chrome-stable`, `chromium`, `chromium-browser` on `PATH`. Overflow = a temp probe page with the
+  artifact in a 375 px `srcdoc` iframe (same origin as the probe, with a `<base>` at the artifact's folder), read
+  through `--headless=new --dump-dom`. Chrome keeps its normal web security: no `--disable-web-security`, no
+  `--allow-file-access-from-files` (verifier, #477: those let an adopted page's scripts read local files); thumbnail =
   `--screenshot` at 1280×960 with `--force-device-scale-factor=0.375`. A runner is injected so CI never spawns a browser.
 - **D7 · Git.** `publish` uses `git -C <hub>` only (Daniel's allow rule is `Bash(git -C /Users/cosmo/dobby/artifacts *)`),
-  adds explicit paths (the artifact folder + superseded cards), never `-A`, never force; `pull --rebase` before, one
-  retry on a rejected push. In-repo mode never runs git.
-- **D8 · Generators.** `one-pagers.mjs` publishes to the hub only when `artifacts.hub` resolves AND no `--out` is passed;
+  adds explicit paths (the artifact folder + superseded cards), never `-A`, never force; commit, then `pull --rebase --autostash`, then push, one
+  retry on a rejected push. In-repo mode never runs git. A hub that is not a git clone on this machine is refused
+  before anything is written (a config naming a hub this checkout lacks creates no folders).
+- **D8 · Generators.** `one-pagers.mjs` publishes to the hub only when `artifacts.hub` resolves AND no `--out` is passed
+  (in-repo mode, the strategy sheets go under the gitignored `artifacts/_private/`: they are private like `00-strategy/`);
   lineage key = the sheet's slug, a content hash in the card (`content_sha256`) makes an unchanged re-render a no-op.
   `sketch-render.mjs` publishes only with `--artifact`.
 - **D9 · Correction: the rule's reach.** `frijoles-kit init` writes only the Roadmap skeleton and a `.prettierignore`
