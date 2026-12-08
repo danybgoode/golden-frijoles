@@ -1,12 +1,11 @@
 # Artifacts in the kit — Retrospective
 
 _Closed: 2026-12-08_
-_Intent: yes | mostly | no_
+_Intent: yes_
 <!-- Did we build what the product owner meant? One word, THEIR answer: yes, mostly or no. Required by `epic-dod` only
      when the epic's seed or README carries a numeric `intent_match:` (intent-match D17); the calibration learns from
      it. Keep the line and leave exactly one of the three words between `_Intent: ` and the closing underscore. -->
-<!-- OWED: Daniel's one-word answer. The builder does not answer it for him. -->
-- [ ] Intent answer (yes · mostly · no) — owed by Daniel
+<!-- Daniel, 2026-12-08: "intent yes". -->
 _Quote vs actual: $15–33 (M, n=28, p25–p75) → ≈$31.56 (−4% vs the quote's top)_
 _Crew (actual): claude-opus-5-5 ≈$31.56 · reviewers Codex gpt-5.6-luna xhigh (general lens, one round), the fresh verifier (golden-frijoles:verifier) · prose Claude — the security lens never ran: Codex capped, agy broken by model drift, then Daniel deprecated cross review mid-PR (2026-12-08); the verifier's pass stood in for it and its Chrome finding was the real security fix._
 

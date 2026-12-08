@@ -612,7 +612,7 @@ independently shippable slice of value.
   from one of ten phone-first templates, `artifact check` is the hub's check.py ported, and `artifact publish` checks,
   measures at 375 px in a local Chrome (normal web security), thumbnails, supersedes the old version and pushes only its
   own paths to the private hub. `artifacts-adopt` moves an old home in; the one-pagers and sketch generators publish
-  to the hub, and an unchanged re-render is a no-op. Intent answer owed to Daniel.
+  to the hub, and an unchanged re-render is a no-op.
 - ✅ [Off Vercel: production on our own box](09-platform-infra/off-vercel-hosting/README.md)
   — **shipped 2026-11-02** (#444, #446, S3). goldenfrijoles.com runs as one Docker image on the shared Oracle VM behind
   Cloudflare, after three days of 402 from a paused Vercel Hobby account. Merging to `main` is still the deploy: CI
