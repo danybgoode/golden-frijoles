@@ -213,3 +213,39 @@ test('publish refuses a card that fails check, and an in-repo artifacts folder',
   );
   assert.match(o2.errText, /shared hub/);
 });
+
+test('check fails closed when it cannot tell whether the repo is public (verifier, #482)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'gf-card-unknown-'));
+  const c = blankCard('shop', 'Shop');
+  c.contacts.push({ label: 'Support', value: 'hola@shop.example' });
+  writeFileSync(join(root, 'project.json'), JSON.stringify(c));
+  const o = sink();
+  assert.equal(cmdCheck({}, { root, out: o, isPublic: () => null }).code, 1);
+  assert.match(o.out, /move contacts/);
+});
+
+test('publish pushes a card the remote does not have yet, even when the working tree already matches (verifier, #482)', () => {
+  const base = mkdtempSync(join(tmpdir(), 'gf-card-strand-'));
+  const remote = join(base, 'remote.git');
+  const hub = join(base, 'hub');
+  const root = join(base, 'shop');
+  spawnSync('git', ['init', '-q', '--bare', '-b', 'main', remote], { env: sealedEnv() });
+  spawnSync('git', ['init', '-q', '-b', 'main', hub], { env: sealedEnv() });
+  g(hub, 'commit', '-q', '--allow-empty', '-m', 'init');
+  g(hub, 'remote', 'add', 'origin', remote);
+  g(hub, 'push', '-q', '-u', 'origin', 'main');
+  mkdirSync(root);
+  writeFileSync(join(root, 'project.json'), JSON.stringify(blankCard('shop', 'Shop')));
+  const deps = {
+    root,
+    env: { GF_ARTIFACTS_HUB: hub, GF_ARTIFACTS_PROJECT: 'shop' },
+    run: g,
+    isPublic: () => false,
+  };
+  assert.equal(cmdPublish({ flags: { 'no-push': true } }, { ...deps, out: sink() }).code, 0);
+  assert.notEqual(g(remote, 'show', 'main:shop/project.json').status, 0, 'not on the remote yet');
+  const again = cmdPublish({ flags: {} }, { ...deps, out: sink() });
+  assert.notEqual(again.unchanged, true);
+  assert.equal(g(remote, 'show', 'main:shop/project.json').status, 0, 'the second run pushed it');
+  assert.equal(cmdPublish({ flags: {} }, { ...deps, out: sink() }).unchanged, true);
+});

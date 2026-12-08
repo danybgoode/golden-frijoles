@@ -116,7 +116,8 @@ export function cmdCheck(_args, { root, out, isPublic = repoIsPublic }) {
   // The committed file on its own (public repos: no admin URLs or contacts), then the merged card as the hub gets it.
   const problems = [
     ...new Set([
-      ...validate(l.card, { publicRepo: pub === true, committed: true }),
+      // Unknown visibility (no gh, offline) counts as public: admin URLs and contacts stay out of the committed file.
+      ...validate(l.card, { publicRepo: pub !== false, committed: true }),
       ...(l.priv ? validate(merge(l.card, l.priv), { committed: false }) : []),
     ]),
   ];
@@ -158,7 +159,15 @@ export function cmdPublish({ flags }, deps) {
   mkdirSync(dir, { recursive: true });
   const path = join(dir, CARD_FILE);
   const text = serialize(full);
-  if (existsSync(path) && readFileSync(path, 'utf8') === text) {
+  // Unchanged means the hub's REMOTE already has this card, not just the working tree: a card written with --no-push,
+  // or committed by a push that failed, is pushed by the next run.
+  const upstream = run(hub.dir, ['show', `@{upstream}:${full.id}/${CARD_FILE}`]);
+  if (
+    upstream.status === 0 &&
+    upstream.stdout === text &&
+    existsSync(path) &&
+    readFileSync(path, 'utf8') === text
+  ) {
     out.log(`unchanged: ${full.id}/${CARD_FILE}\n`);
     return { code: 0, unchanged: true };
   }
