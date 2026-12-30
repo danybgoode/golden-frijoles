@@ -3,9 +3,10 @@ import { randomBytes } from 'node:crypto'
 import { serviceClient } from './helpers/disposable-session'
 import { specWorkspaceId } from './helpers/spec-workspace'
 import { FIXTURE_EMAIL_DOMAIN, FIXTURE_PREFIX } from './helpers/fixture-sweep'
-import { CONSENT_STORAGE_KEY, serializeConsent } from '@/lib/consent'
+import { CONSENT_STORAGE_KEY } from '@/lib/consent'
 
-// landing-launch-experiment · Sprint 1, Story 1.1 (epic D8) — the visitor decides, only on marketing pages, and a page
+// landing-launch-experiment · Sprint 1, Story 1.1 (epic D8) — analytics load only where
+// no opt-in is needed, only on marketing pages, with no cookie notice anywhere (Daniel, 2026-12-29), and a page
 // off the allow-list never renders inside a document that loaded the recorder. In the `authed` project because CI runs
 // it (the opt-in `browser` project is local-only — verifier, #408); every test uses its own empty context.
 //
@@ -15,19 +16,42 @@ import { CONSENT_STORAGE_KEY, serializeConsent } from '@/lib/consent'
 
 const THIRD_PARTY = /googletagmanager\.com|google-analytics\.com|clarity\.ms/i
 
-async function freshPage(browser: Browser, consent?: 'granted', country?: string): Promise<Page> {
+const LOADS = 'MX' // a region where analytics load
+const NOTICE = /cookie settings|cookie notice/i
+
+async function freshPage(
+  browser: Browser,
+  country?: string,
+  visitor: { declined?: boolean; privacySignal?: boolean } = {}
+): Promise<Page> {
   const context = await browser.newContext({
     storageState: { cookies: [], origins: [] },
-    // traffic-relaunch D1 — Cloudflare's country header, as the origin would receive it. None = unknown = ask.
+    // traffic-relaunch D1 — Cloudflare's country header, as the origin would receive it. None = unknown = skip.
     ...(country ? { extraHTTPHeaders: { 'CF-IPCountry': country } } : {}),
   })
   await context.route(THIRD_PARTY, (route) => route.fulfill({ status: 204, body: '' }))
-  if (consent)
+  if (visitor.declined)
     await context.addInitScript(
-      ([key, value]) => window.localStorage.setItem(key, value),
-      [CONSENT_STORAGE_KEY, serializeConsent(consent, new Date())]
+      (key) => window.localStorage.setItem(key, '{"choice":"denied","at":"2026-11-04T00:00:00.000Z"}'),
+      CONSENT_STORAGE_KEY
+    )
+  if (visitor.privacySignal)
+    await context.addInitScript(() =>
+      Object.defineProperty(navigator, 'globalPrivacyControl', { value: true, configurable: true })
     )
   return context.newPage()
+}
+
+async function expectNoNotice(page: Page) {
+  await expect(page.getByRole('dialog', { name: NOTICE })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: NOTICE })).toHaveCount(0)
+}
+
+/** Nothing third-party in the page, after giving a wrongly allowed load time to appear. */
+async function expectNothingLoads(page: Page) {
+  await page.waitForLoadState('load')
+  await page.waitForTimeout(500)
+  expect(await thirdPartyScripts(page)).toEqual([])
 }
 
 async function thirdPartyScripts(page: Page): Promise<string[]> {
@@ -49,31 +73,9 @@ async function armSoftNavigationTripwire(page: Page) {
   })
 }
 
-test('the banner asks first, and Decline loads nothing — before or after a reload', async ({ browser }) => {
-  const page = await freshPage(browser)
-  const seen: string[] = []
-  page.on('request', (req) => {
-    if (THIRD_PARTY.test(req.url())) seen.push(req.url())
-  })
+test('GA4 and Clarity load on the landing with no notice', async ({ browser }) => {
+  const page = await freshPage(browser, LOADS)
   await page.goto('/')
-  const banner = page.getByRole('dialog', { name: 'Cookie settings' })
-  await expect(banner).toBeVisible()
-  expect(await thirdPartyScripts(page)).toEqual([])
-  await banner.getByRole('button', { name: 'Decline' }).click()
-  await expect(banner).toBeHidden()
-  await page.reload()
-  await expect(page.getByRole('dialog', { name: 'Cookie settings' })).toBeHidden()
-  expect(await thirdPartyScripts(page)).toEqual([])
-  expect(seen).toEqual([])
-  await page.context().close()
-})
-
-test('Accept loads GA4 and Clarity on the landing, and the footer reopens the choice', async ({
-  browser,
-}) => {
-  const page = await freshPage(browser)
-  await page.goto('/')
-  await page.getByRole('dialog', { name: 'Cookie settings' }).getByRole('button', { name: 'Accept' }).click()
   await expect
     .poll(() => thirdPartyScripts(page))
     .toEqual(
@@ -82,15 +84,41 @@ test('Accept loads GA4 and Clarity on the landing, and the footer reopens the ch
         expect.stringContaining('clarity.ms'),
       ])
     )
-  await page.getByRole('button', { name: 'Cookie settings' }).click()
-  await expect(page.getByRole('dialog', { name: 'Cookie settings' })).toBeVisible()
+  await expectNoNotice(page)
   await page.context().close()
 })
+
+for (const country of ['DE', 'GB', 'CH', 'BR', 'CA', 'XX', undefined]) {
+  test(`from ${country ?? 'an unknown country'} nothing loads and nothing asks`, async ({ browser }) => {
+    const page = await freshPage(browser, country)
+    const seen: string[] = []
+    page.on('request', (req) => {
+      if (THIRD_PARTY.test(req.url())) seen.push(req.url())
+    })
+    await page.goto('/')
+    await expectNothingLoads(page)
+    await expectNoNotice(page)
+    expect(seen).toEqual([])
+    await page.context().close()
+  })
+}
+
+for (const [name, visitor] of [
+  ['an earlier Decline', { declined: true }],
+  ['Global Privacy Control', { privacySignal: true }],
+] as const) {
+  test(`${name} still loads nothing where analytics would load`, async ({ browser }) => {
+    const page = await freshPage(browser, LOADS, visitor)
+    await page.goto('/')
+    await expectNothingLoads(page)
+    await page.context().close()
+  })
+}
 
 test('a document that began off the allow-list never loads them, even on a marketing page or after Back', async ({
   browser,
 }) => {
-  const page = await freshPage(browser, 'granted')
+  const page = await freshPage(browser, LOADS)
   await page.goto('/install')
   expect(await thirdPartyScripts(page)).toEqual([])
   // A soft navigation onto the allow-list (the footer's <Link href="/methodology">): same document, first path /install.
@@ -108,10 +136,10 @@ test('a document that began off the allow-list never loads them, even on a marke
 
 // /login redirects a signed-in member to /app on the server, so it is a full load too (verifier, #408, round 3).
 for (const target of ['/install', '/login']) {
-  test(`after a yes on the landing, a link to ${target} is a full load, never a soft one`, async ({
+  test(`after analytics load on the landing, a link to ${target} is a full load, never a soft one`, async ({
     browser,
   }) => {
-    const page = await freshPage(browser, 'granted')
+    const page = await freshPage(browser, LOADS)
     await page.goto('/')
     await expect.poll(() => thirdPartyScripts(page)).not.toEqual([])
     // An internal link to an off-list page, the shape a <Link> renders: the guard must turn the click into a full load.
@@ -139,7 +167,7 @@ for (const target of ['/install', '/login']) {
   })
 }
 
-test('signing in after Accept lands the console in a fresh document (no soft navigation)', async ({
+test('signing in after analytics load lands the console in a fresh document (no soft navigation)', async ({
   browser,
 }) => {
   const db = serviceClient()
@@ -159,7 +187,7 @@ test('signing in after Accept lands the console in a fresh document (no soft nav
   if (projectError || !project) throw new Error(`project: ${projectError?.message}`)
   await db.from('project_members').insert({ user_id: userId, project_id: project.id, role: 'owner' })
 
-  const page = await freshPage(browser, 'granted')
+  const page = await freshPage(browser, LOADS)
   try {
     await page.goto('/login')
     await expect.poll(() => thirdPartyScripts(page)).not.toEqual([])
@@ -181,47 +209,10 @@ test('signing in after Accept lands the console in a fresh document (no soft nav
   }
 })
 
-// traffic-relaunch D1–D3 — outside the opt-in regions there is no banner and the analytics load; inside them, as before.
-test('outside the opt-in regions GA4 and Clarity load with no banner, and Cookie settings still opts out', async ({
-  browser,
-}) => {
-  const page = await freshPage(browser, undefined, 'MX')
-  await page.goto('/')
-  await expect
-    .poll(() => thirdPartyScripts(page))
-    .toEqual(
-      expect.arrayContaining([
-        expect.stringContaining('googletagmanager.com'),
-        expect.stringContaining('clarity.ms'),
-      ])
-    )
-  await expect(page.getByRole('dialog', { name: 'Cookie settings' })).toBeHidden()
-  await page.getByRole('button', { name: 'Cookie settings' }).first().click()
-  const banner = page.getByRole('dialog', { name: 'Cookie settings' })
-  await expect(banner).toBeVisible()
-  await banner.getByRole('button', { name: 'Decline' }).click()
-  await page.waitForLoadState('load')
-  await expect.poll(() => thirdPartyScripts(page)).toEqual([])
-  await page.reload()
-  expect(await thirdPartyScripts(page)).toEqual([])
-  await expect(page.getByRole('dialog', { name: 'Cookie settings' })).toBeHidden()
-  await page.context().close()
-})
-
-for (const country of ['DE', 'GB', 'BR', 'CA', 'XX']) {
-  test(`in ${country} the banner still asks first`, async ({ browser }) => {
-    const page = await freshPage(browser, undefined, country)
-    await page.goto('/')
-    await expect(page.getByRole('dialog', { name: 'Cookie settings' })).toBeVisible()
-    expect(await thirdPartyScripts(page)).toEqual([])
-    await page.context().close()
-  })
-}
-
 test('outside the opt-in regions, nothing loads off the marketing paths either', async ({ browser }) => {
-  const page = await freshPage(browser, undefined, 'MX')
+  const page = await freshPage(browser, LOADS)
   await page.goto('/install')
   expect(await thirdPartyScripts(page)).toEqual([])
-  await expect(page.getByRole('dialog', { name: 'Cookie settings' })).toHaveCount(0)
+  await expectNoNotice(page)
   await page.context().close()
 })

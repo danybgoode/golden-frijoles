@@ -13,7 +13,7 @@ import './close.css'
 // landing-launch-experiment · Sprint 3 (epic D18) — variant B of the landing, the story under test: the founder's job
 // first ("did any of it pay off?"), then the six things that happen to a bet, in the order they happen. The contract is
 // the approved prototype v3 (`references/landing-b-prototype-v3.html`, local-only). Everything is scoped under `.lb`,
-// so nothing here can restyle A, which stays the control. The footer is A's (it carries "Cookie settings", D8).
+// so nothing here can restyle A, which stays the control. The footer is A's.
 export function LandingB() {
   return (
     <div className="lb">
