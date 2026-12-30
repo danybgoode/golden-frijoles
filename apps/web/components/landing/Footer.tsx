@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import { BrandLockup } from '@/components/brand/BrandLockup'
 import { Icon } from '@/components/ui/Icon'
-import { CookieSettingsLink } from '@/components/consent/ConsentManager'
 
 // methodology-experience · Story 2.4 — the footer links the methodology.
 //
@@ -28,8 +27,6 @@ export function Footer() {
           >
             Built by Despacho Bonsai
           </a>
-          {/* landing-launch-experiment D8 — the visitor can change their analytics answer at any time. */}
-          <CookieSettingsLink />
           {/* landing-launch-experiment S4 — the Terms and the Privacy notice (lib/legal.ts). */}
           <Link className="icon-link" href="/terms">
             Terms

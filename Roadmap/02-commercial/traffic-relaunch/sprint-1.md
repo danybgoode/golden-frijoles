@@ -119,9 +119,8 @@ Env: production · https://goldenfrijoles.com
 1. On your phone (Mexico, mobile data), open https://goldenfrijoles.com/?utm_source=smoke&utm_medium=test
    → no cookie banner; the page works as before.
 2. With a VPN exit in Germany, open https://goldenfrijoles.com/ in a private window
-   → the cookie banner shows; nothing else changed.
-3. Back in Mexico, scroll to the footer, click "Cookie settings", choose No
-   → the page reloads; the banner does not come back on the next page.
+   → no banner, and no GA4, Clarity or tally request (the notice was removed 2026-12-29, PR #487).
+3. Retired 2026-12-29 (PR #487): there is no "Cookie settings" any more.
 4. Open https://goldenfrijoles.com/privacy
    → the analytics section names the five regions; hosting says our own server, not Vercel.
 5. In a terminal: `frijoles events count landing_visited --days 7 --by utm_source --project golden-frijoles`

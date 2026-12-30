@@ -1,6 +1,6 @@
 // landing-launch-experiment · Sprint 4 — the Terms and the Privacy notice, as data: one place each sentence lives, read by
 // app/terms and app/privacy, and pinned by lib/legal.test.ts against the facts the code itself decides (the plan limits,
-// the price, the analytics that need consent), so a page cannot quietly drift from what the product does.
+// the price, where the analytics load), so a page cannot quietly drift from what the product does.
 //
 // Approved by Daniel 2026-10-20 (PR #416). Plain-language terms written from what the code does; not legal advice.
 // His decisions: no personal name, operated from Mexico City; contact, law, refunds and notice periods as drafted; gb_vid and
@@ -24,7 +24,7 @@ const PROGRESS_KEY = STORAGE_NAMES.progressKey
 export type LegalSection = { heading: string; paragraphs: string[] }
 export type LegalDoc = { title: string; updated: string; lede: string; sections: LegalSection[] }
 
-export const LEGAL_UPDATED = '2026-11-03'
+export const LEGAL_UPDATED = '2026-12-29'
 
 /** Who runs the service and where disputes go. Daniel, 2026-10-20: no personal name, only where it is operated from. */
 export const OPERATOR = {
@@ -133,7 +133,7 @@ export const PRIVACY: LegalDoc = {
         'Billing: when you buy Growth we give Stripe your account email, and Stripe collects your card and billing details. We keep only the Stripe customer and subscription identifiers and your plan; we never see your card number.',
         'Your products’ data: the events, flags and settings your products send. For this data you decide what is sent and why; we process it on your behalf to run the service, and send it on only to the destinations (webhooks) you configure.',
         'Our own product use: we record what visitors do on our site (visits to the home page and the methodology, which landing version they saw, joining the waitlist, starting a sign-up) and what accounts do in the product (for example signing up, creating a product, a product sending its first event, opening a shared report), in our own Golden Frijoles project, to improve the product. With a visit we also record where it came from: the name of the site that linked to us (never the page or search) and any campaign labels in the link (utm_source, utm_medium, utm_campaign, utm_content). These records carry a random visitor id or an account id, never your name or email.',
-        `Cookies and browser storage: ${VISITOR_COOKIE_NAME}, a random visitor id kept for a year, so a visit and a later sign-up count as the same visitor; ${VARIANT_COOKIE_NAME}, which version of the home page you were shown, kept for 90 days; ${REGION_COOKIE_NAME}, one word saying whether your region asks for consent before analytics (never your country), deleted when you close the browser; and, when you sign in, the session cookies that keep you signed in. Your browser also stores your analytics answer (${CONSENT_KEY}) and which methodology chapters you have read (${PROGRESS_KEY}); neither leaves your device.`,
+        `Cookies and browser storage: ${VISITOR_COOKIE_NAME}, a random visitor id kept for a year, so a visit and a later sign-up count as the same visitor; ${VARIANT_COOKIE_NAME}, which version of the home page you were shown, kept for 90 days; ${REGION_COOKIE_NAME}, one word saying whether analytics may load in your region (never your country), deleted when you close the browser; and, when you sign in, the session cookies that keep you signed in. Your browser also stores which methodology chapters you have read (${PROGRESS_KEY}) and, if you answered the cookie notice we used to show, that answer (${CONSENT_KEY}); neither leaves your device.`,
         'Abuse protection: we keep a one-way hash of your IP address for a short time to rate-limit sign-ups, the waitlist and other public forms.',
         'The waitlist and booking: if you join the waitlist we keep your email. The /talk page embeds the Cal.com calendar, so opening it sends your browser’s request (your IP address and browser details) to Cal.com, and booking a session gives Cal.com your booking details.',
       ],
@@ -141,9 +141,9 @@ export const PRIVACY: LegalDoc = {
     {
       heading: 'Analytics on our public pages',
       paragraphs: [
-        'On our public pages (the home page, the methodology, /talk, sign-up and sign-in) we use Google Analytics and Microsoft Clarity to see where visitors come from and where a page loses them. Clarity records how the page is used, including clicks and scrolling. They never load inside the console.',
-        'In the European Union and the rest of the European Economic Area, the United Kingdom, Switzerland, Brazil and Canada, and wherever we cannot tell where you are, we ask first: nothing loads until you say yes. Everywhere else they load with the page. We work this out from the country our network provider (Cloudflare) attaches to each request; we do not store your country.',
-        'Wherever you are, you can say no or change your answer at any time from “Cookie settings” in the footer of our home page, and your answer wins.',
+        'On our public pages (the home page, the methodology, the guides, comparisons and glossary, /talk, sign-up and sign-in) we use Google Analytics, Microsoft Clarity and Tally, an analytics tool we run ourselves, to see where visitors come from and where a page loses them. Clarity records how the page is used, including clicks and scrolling. Tally records page views, loading speed and errors under a random id it keeps in your browser (tally.vid, and tally.sid and tally.utm for the visit). None of the three loads inside the console.',
+        'In the European Union (with its overseas regions) and the rest of the European Economic Area, the United Kingdom (with Gibraltar, the Channel Islands and the Isle of Man), Switzerland, Brazil and Canada, and wherever we cannot tell where you are, they never load. Everywhere else they load with the page. We work this out from the country our network provider (Cloudflare) attaches to each request; we do not store your country.',
+        'Wherever you are, you can say no by turning on Global Privacy Control in your browser: we then load none of them. If you declined on the cookie notice we used to show, that answer still counts.',
       ],
     },
     {

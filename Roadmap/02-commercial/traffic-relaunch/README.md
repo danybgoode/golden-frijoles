@@ -90,7 +90,7 @@ migration, no new gate (rule #6), no public read path (rule #2).
   CH, BR, CA) and `consentMode(country: string | null): 'ask' | 'load'`. Any value that is not two letters A–Z, plus
   `XX` and `T1`, returns `ask`. It also exports `consentRequiredFromCookie(value)`: only the exact value `load` returns
   false, so a missing or tampered cookie means ask. Fail closed in both directions.
-- **D3 · A stored answer wins over the region default.** `analyticsAllowed(stored, required)` returns
+- **D3 · A stored answer wins over the region default.** _(Superseded 2026-12-29, PR #487: no notice; opt-in regions load nothing, and only a stored "no" still counts.)_ `analyticsAllowed(stored, required)` returns
   `stored.choice === 'granted'` when there is an answer, else `!required`. The banner opens on its own only when
   there is no answer AND `required`. "Cookie settings" opens it everywhere. Choosing no after analytics ran still
   reloads. The marketing-path gate and every off-list reload rule in `ConsentManager` are untouched.

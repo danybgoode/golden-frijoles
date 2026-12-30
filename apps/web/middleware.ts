@@ -21,9 +21,9 @@ export async function middleware(request: NextRequest) {
   // exposure would be two people. Set on the request (the page reads it in this same render) and on the response (the
   // browser keeps it).
   let minted: string | null = null
-  // traffic-relaunch D1 — on a marketing page, whether the analytics banner must ask first, from Cloudflare's country
-  // header. Only the one word travels (`ask` | `load`); the country goes nowhere (D4). No header (local, CI, anything
-  // that did not come through Cloudflare) reads as unknown, which is `ask`. Only Cloudflare reaches the origin
+  // traffic-relaunch D1 — on a marketing page, whether analytics may load, from Cloudflare's country
+  // header. Only the one word travels (`skip` | `load`); the country goes nowhere (D4). No header (local, CI, anything
+  // that did not come through Cloudflare) reads as unknown, which is `skip`. Only Cloudflare reaches the origin
   // (Authenticated Origin Pulls), so a visitor cannot name their own country.
   let region: ConsentMode | null = null
   if (isMarketingPath(request.nextUrl.pathname)) {
@@ -84,7 +84,7 @@ function withVisitor(
 ): NextResponse {
   if (minted) response.cookies.set(VISITOR_COOKIE, minted, VISITOR_COOKIE_ATTRIBUTES)
   // A session cookie (no maxAge), re-set on every marketing page so a traveller's next page follows where they are.
-  // Not httpOnly: ConsentManager reads it in the browser.
+  // Not httpOnly: SiteAnalytics reads it in the browser.
   if (region)
     response.cookies.set(CONSENT_REGION_COOKIE, region, { path: '/', sameSite: 'lax', httpOnly: false })
   return response

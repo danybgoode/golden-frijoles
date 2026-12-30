@@ -49,14 +49,16 @@ test('the Terms say the things the money path does', () => {
   assert.match(terms, /Plan & billing → Manage billing/)
 })
 
-test('the Privacy notice names every third-party script the site can load, and says where they wait for consent', () => {
-  // The two analytics ids exist, so the two products are named; traffic-relaunch D2/D3: opt-in in the listed regions
-  // and for anything unknown (lib/consent-region.ts), loaded elsewhere, and a stored no always wins.
+test('the Privacy notice names every third-party script the site can load, and says where they never load', () => {
+  // The two analytics ids exist, so the two products are named; they never load in the listed
+  // regions or for anything unknown (lib/consent-region.ts), load elsewhere, and a no always wins (lib/consent.ts).
   assert.ok(GA4_MEASUREMENT_ID && CLARITY_PROJECT_ID)
   const privacy = text(PRIVACY)
   for (const name of [
     'Google Analytics',
     'Microsoft Clarity',
+    'Tally',
+    'tally.vid',
     'Cal.com',
     'Stripe',
     'Supabase',
@@ -64,11 +66,11 @@ test('the Privacy notice names every third-party script the site can load, and s
     'Cloudflare',
   ])
     assert.ok(privacy.includes(name), `${name} is named`)
-  assert.match(privacy, /nothing loads until you say yes/)
+  assert.match(privacy, /they never load/)
   for (const region of ['European Union', 'United Kingdom', 'Switzerland', 'Brazil', 'Canada'])
-    assert.ok(privacy.includes(region), `${region} is named as asking first`)
+    assert.ok(privacy.includes(region), `${region} is named as never loading them`)
   assert.match(privacy, /wherever we cannot tell where you are/)
-  assert.match(privacy, /your answer wins/)
+  assert.match(privacy, /Global Privacy Control/)
   // traffic-relaunch D5 — the visit's source is disclosed: the referring site's name, never the page, and the utm labels.
   assert.match(privacy, /where it came from/)
   for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'])

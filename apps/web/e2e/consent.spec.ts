@@ -1,14 +1,14 @@
 import { test, expect } from '@playwright/test'
 import { CLARITY_PROJECT_ID, GA4_MEASUREMENT_ID } from '@/lib/analytics-ids'
 
-// landing-launch-experiment · Sprint 1, Story 1.1 (epic D8) — deny by default, as the server sends it. No page's HTML
-// may carry a third-party analytics tag: they load only in the browser, after a yes, on a marketing page
-// (`consent.browser.spec.ts` drives that half).
+// landing-launch-experiment · Sprint 1, Story 1.1 (epic D8) — no page's HTML may carry a
+// third-party analytics tag: they load only in the browser, where the region allows it, on a marketing page
+// (`consent.authed.spec.ts` drives that half).
 
 const THIRD_PARTY = /googletagmanager\.com|google-analytics\.com|clarity\.ms|tally\.goldenfrijoles\.com/i
 
 for (const path of ['/', '/methodology', '/talk', '/login', '/install']) {
-  test(`${path} ships no third-party analytics before consent`, async ({ request }) => {
+  test(`${path} ships no third-party analytics in its HTML`, async ({ request }) => {
     const res = await request.get(path)
     expect(res.status()).toBeLessThan(400)
     const html = await res.text()
@@ -27,11 +27,11 @@ function regionCookie(setCookie: string | undefined): string | null {
 for (const [country, mode] of [
   ['MX', 'load'],
   ['US', 'load'],
-  ['DE', 'ask'],
-  ['GB', 'ask'],
-  ['BR', 'ask'],
-  ['CA', 'ask'],
-  ['XX', 'ask'],
+  ['DE', 'skip'],
+  ['GB', 'skip'],
+  ['BR', 'skip'],
+  ['CA', 'skip'],
+  ['XX', 'skip'],
 ] as const) {
   test(`a visitor from ${country} gets gf_cr=${mode}`, async ({ request }) => {
     const res = await request.get('/', { headers: { 'CF-IPCountry': country } })
@@ -42,9 +42,9 @@ for (const [country, mode] of [
   })
 }
 
-test('no country header reads as unknown: ask', async ({ request }) => {
+test('no country header reads as unknown: skip', async ({ request }) => {
   const res = await request.get('/methodology')
-  expect(regionCookie(res.headers()['set-cookie'])).toBe('ask')
+  expect(regionCookie(res.headers()['set-cookie'])).toBe('skip')
 })
 
 test('off the marketing paths no region cookie is set', async ({ request }) => {
