@@ -57,6 +57,8 @@ test('the Privacy notice names every third-party script the site can load, and s
   for (const name of [
     'Google Analytics',
     'Microsoft Clarity',
+    'Tally',
+    'tally.vid',
     'Cal.com',
     'Stripe',
     'Supabase',

@@ -12,7 +12,12 @@ import {
 test('every opt-in region is skipped', () => {
   for (const c of ['DE', 'FR', 'ES', 'IT', 'IE', 'SE', 'PL', 'NO', 'IS', 'LI', 'GB', 'CH', 'BR', 'CA'])
     assert.equal(consentMode(c), 'skip', c)
-  assert.equal(OPT_IN_COUNTRIES.size, 27 + 3 + 4)
+  assert.equal(OPT_IN_COUNTRIES.size, 27 + 3 + 11 + 4)
+})
+
+test('territories under the same rules with their own country code are skipped too', () => {
+  for (const c of ['GP', 'MQ', 'GF', 'RE', 'YT', 'MF', 'AX', 'GI', 'GG', 'JE', 'IM'])
+    assert.equal(consentMode(c), 'skip', c)
 })
 
 test('elsewhere analytics load', () => {
@@ -21,7 +26,7 @@ test('elsewhere analytics load', () => {
 })
 
 test('anything that is not a known country fails closed', () => {
-  for (const c of [null, undefined, '', 'XX', 'T1', 'x', 'MEX', '12', 'M1', 'de;load'])
+  for (const c of [null, undefined, '', 'XX', 'EU', 'AP', 'ZZ', 'T1', 'x', 'MEX', '12', 'M1', 'de;load'])
     assert.equal(consentMode(c), 'skip', String(c))
 })
 

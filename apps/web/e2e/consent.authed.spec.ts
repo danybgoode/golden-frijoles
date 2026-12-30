@@ -14,7 +14,7 @@ import { CONSENT_STORAGE_KEY } from '@/lib/consent'
 // gone eventually": a soft navigation followed by the backstop reload ends with no scripts too, and that is exactly
 // the hole the tripwire exists to catch (verifier, #408, round 2).
 
-const THIRD_PARTY = /googletagmanager\.com|google-analytics\.com|clarity\.ms/i
+const THIRD_PARTY = /googletagmanager\.com|google-analytics\.com|clarity\.ms|tally\.goldenfrijoles\.com/i
 
 const LOADS = 'MX' // a region where analytics load
 const NOTICE = /cookie settings|cookie notice/i
@@ -22,7 +22,7 @@ const NOTICE = /cookie settings|cookie notice/i
 async function freshPage(
   browser: Browser,
   country?: string,
-  visitor: { declined?: boolean; privacySignal?: boolean } = {}
+  visitor: { stored?: 'granted' | 'denied'; privacySignal?: boolean } = {}
 ): Promise<Page> {
   const context = await browser.newContext({
     storageState: { cookies: [], origins: [] },
@@ -30,10 +30,11 @@ async function freshPage(
     ...(country ? { extraHTTPHeaders: { 'CF-IPCountry': country } } : {}),
   })
   await context.route(THIRD_PARTY, (route) => route.fulfill({ status: 204, body: '' }))
-  if (visitor.declined)
+  if (visitor.stored)
     await context.addInitScript(
-      (key) => window.localStorage.setItem(key, '{"choice":"denied","at":"2026-11-04T00:00:00.000Z"}'),
-      CONSENT_STORAGE_KEY
+      ([key, choice]) =>
+        window.localStorage.setItem(key, JSON.stringify({ choice, at: '2026-11-04T00:00:00.000Z' })),
+      [CONSENT_STORAGE_KEY, visitor.stored]
     )
   if (visitor.privacySignal)
     await context.addInitScript(() =>
@@ -58,7 +59,7 @@ async function thirdPartyScripts(page: Page): Promise<string[]> {
   return page.$$eval('script[src]', (nodes) =>
     nodes
       .map((node) => (node as HTMLScriptElement).src)
-      .filter((src) => /googletagmanager|clarity\.ms/.test(src))
+      .filter((src) => /googletagmanager|clarity\.ms|tally\.goldenfrijoles/.test(src))
   )
 }
 
@@ -103,8 +104,15 @@ for (const country of ['DE', 'GB', 'CH', 'BR', 'CA', 'XX', undefined]) {
   })
 }
 
+test('an Accept on the old notice loads nothing in an opt-in region', async ({ browser }) => {
+  const page = await freshPage(browser, 'DE', { stored: 'granted' })
+  await page.goto('/')
+  await expectNothingLoads(page)
+  await page.context().close()
+})
+
 for (const [name, visitor] of [
-  ['an earlier Decline', { declined: true }],
+  ['an earlier Decline', { stored: 'denied' }],
   ['Global Privacy Control', { privacySignal: true }],
 ] as const) {
   test(`${name} still loads nothing where analytics would load`, async ({ browser }) => {
@@ -120,7 +128,7 @@ test('a document that began off the allow-list never loads them, even on a marke
 }) => {
   const page = await freshPage(browser, LOADS)
   await page.goto('/install')
-  expect(await thirdPartyScripts(page)).toEqual([])
+  await expectNothingLoads(page)
   // A soft navigation onto the allow-list (the footer's <Link href="/methodology">): same document, first path /install.
   await page.evaluate(() =>
     (window as unknown as { next: { router: { push(href: string): void } } }).next.router.push('/methodology')
@@ -212,7 +220,7 @@ test('signing in after analytics load lands the console in a fresh document (no 
 test('outside the opt-in regions, nothing loads off the marketing paths either', async ({ browser }) => {
   const page = await freshPage(browser, LOADS)
   await page.goto('/install')
-  expect(await thirdPartyScripts(page)).toEqual([])
+  await expectNothingLoads(page)
   await expectNoNotice(page)
   await page.context().close()
 })

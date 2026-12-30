@@ -141,9 +141,9 @@ export const PRIVACY: LegalDoc = {
     {
       heading: 'Analytics on our public pages',
       paragraphs: [
-        'On our public pages (the home page, the methodology, /talk, sign-up and sign-in) we use Google Analytics and Microsoft Clarity to see where visitors come from and where a page loses them. Clarity records how the page is used, including clicks and scrolling. They never load inside the console.',
-        'In the European Union and the rest of the European Economic Area, the United Kingdom, Switzerland, Brazil and Canada, and wherever we cannot tell where you are, they never load. Everywhere else they load with the page. We work this out from the country our network provider (Cloudflare) attaches to each request; we do not store your country.',
-        'Wherever you are, you can say no by turning on Global Privacy Control in your browser: we then load neither. If you declined on the cookie notice we used to show, that answer still counts.',
+        'On our public pages (the home page, the methodology, the guides, comparisons and glossary, /talk, sign-up and sign-in) we use Google Analytics, Microsoft Clarity and Tally, an analytics tool we run ourselves, to see where visitors come from and where a page loses them. Clarity records how the page is used, including clicks and scrolling. Tally records page views, loading speed and errors under a random id it keeps in your browser (tally.vid, and tally.sid and tally.utm for the visit). None of the three loads inside the console.',
+        'In the European Union (with its overseas regions) and the rest of the European Economic Area, the United Kingdom (with Gibraltar, the Channel Islands and the Isle of Man), Switzerland, Brazil and Canada, and wherever we cannot tell where you are, they never load. Everywhere else they load with the page. We work this out from the country our network provider (Cloudflare) attaches to each request; we do not store your country.',
+        'Wherever you are, you can say no by turning on Global Privacy Control in your browser: we then load none of them. If you declined on the cookie notice we used to show, that answer still counts.',
       ],
     },
     {

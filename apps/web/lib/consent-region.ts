@@ -47,11 +47,17 @@ const EU_27 = [
   'SE',
 ] as const
 const REST_OF_EEA = ['IS', 'LI', 'NO'] as const
+// Places under the same rules that Cloudflare reports with a code of their own: the EU's outermost regions and Åland,
+// then Gibraltar, Guernsey, Jersey and the Isle of Man.
+const OWN_CODE_TERRITORIES = ['GP', 'MQ', 'GF', 'RE', 'YT', 'MF', 'AX', 'GI', 'GG', 'JE', 'IM'] as const
+// Two letters that name no country: unknown, "somewhere in Europe" or "somewhere in Asia/Pacific", unassigned.
+const NOT_A_COUNTRY: ReadonlySet<string> = new Set(['XX', 'EU', 'AP', 'ZZ'])
 
 /** Countries where analytics would need an opt-in first, so they never load. */
 export const OPT_IN_COUNTRIES: ReadonlySet<string> = new Set([
   ...EU_27,
   ...REST_OF_EEA,
+  ...OWN_CODE_TERRITORIES,
   'GB',
   'CH',
   'BR',
@@ -59,12 +65,12 @@ export const OPT_IN_COUNTRIES: ReadonlySet<string> = new Set([
 ])
 
 /**
- * `skip` for an opt-in country and for anything that is not a real ISO country: missing, empty, malformed, Cloudflare's
- * `XX` (unknown) and `T1` (Tor). `load` only for a recognised two-letter country outside the list.
+ * `skip` for an opt-in country and for anything that names no country: missing, empty, malformed (Cloudflare's `T1` for
+ * Tor included) or in NOT_A_COUNTRY. `load` for any other two-letter code.
  */
 export function consentMode(country: string | null | undefined): ConsentMode {
   const code = (country ?? '').trim().toUpperCase()
-  if (!/^[A-Z]{2}$/.test(code) || code === 'XX' || code === 'T1') return 'skip'
+  if (!/^[A-Z]{2}$/.test(code) || NOT_A_COUNTRY.has(code)) return 'skip'
   return OPT_IN_COUNTRIES.has(code) ? 'skip' : 'load'
 }
 
