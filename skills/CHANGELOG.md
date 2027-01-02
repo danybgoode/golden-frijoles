@@ -7,6 +7,16 @@ newest heading are always the same number — `scripts/check-release.mjs` enforc
 
 ## [Unreleased]
 
+## [1.22.0] - 2027-01-02
+
+### Changed
+- **Ready means four things are said.** An epic is ready when it says why it is built, the number it should move (or one
+  sentence on why there is none), its size and the day to read the result. An idea needs only a title. Refine asks for the
+  day instead of suggesting a blank; a blank `read_date` still means 30 days after shipping, and no existing file breaks.
+- **A story is ticked with its proof**: the PR, the live address, or what was checked. Where the roadmap is read in Roots,
+  the same facts go back with the task.
+- **Two forgotten steps are named**: an epic that is built and not closed, and a result whose day has passed.
+
 ## [1.21.0] - 2026-12-08
 
 ### Added
