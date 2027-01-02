@@ -47,9 +47,9 @@ The same Why as a story (312 characters):
   a *grounded* bet. With no North Star inputs, take free text; readers show it as "not grounded". Never check the
   network at refining.
 - **From → to.** Two numbers. A target may go down (`44 → 30`). From and to cannot be the same.
-- **Read when.** A day, `YYYY-MM-DD`, or leave it blank: blank means 30 days after shipping, derived by the extract and
-  never written back. A written day that passes before the epic ships is read the day it ships — prefer blank unless
-  the date matters. A read more than 90 days after shipping is recorded and marked late.
+- **Read when.** Ask for a day, `YYYY-MM-DD`; about 30 days after you expect to ship is a good default. Someone has to
+  have agreed when to look. Blank still works and means 30 days after shipping, derived by the extract and never written
+  back. A written day that passes before the epic ships is read the day it ships. A read more than 90 days after shipping is recorded and marked late.
 - **All three or none.** `target_metric`, `target_from` and `target_to` go together (the contract refuses a partial
   target, which would otherwise never come due); `read_date` only with them.
 - **"No target" is an answer.** Leave the fields null; never invent a number to fill the slot. "No baseline yet" is a

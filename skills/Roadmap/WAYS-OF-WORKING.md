@@ -184,13 +184,21 @@ expansion-safe form and the auto-mode classifier is the second floor.
 
 ## Definitions of Done
 
+**An epic is ready** when four things are said: **why** it is built, **the number** it should move (or one
+sentence on why there is none), **its size**, and **the day to read the result**. An idea needs only a title.
+
 **A story can start** when its "as a / I want / so that" is clear, its acceptance check is testable, and
 it ships on its own.
 
 **A story is done** when acceptance criteria are confirmed working; typecheck, lint and build are clean;
 the real behaviour is **smoke-tested** end to end (never "build passes, therefore done" — an untestable
 gap is stated in the PR, not glossed); **every new spec has been observed failing once** via a deliberate
-mutation, so it is not a tautology; and the sprint doc is ticked.
+mutation, so it is not a tautology; and the sprint doc is ticked **with its proof**: the PR,
+the address where it is live, or what was checked. Where the roadmap is read in Roots, a task about an epic is
+handed back with the same facts (`hand_back` → `roadmap`), and these files change in the same PR.
+
+**Two things are easy to forget**, so the session that sees one says it: an epic whose stories are all done and
+that nobody closed, and a shipped epic whose day to read the result has passed.
 
 **An epic is done** when `node scripts/epic-dod.mjs --check <macro/slug>` passes — it derives the
 mechanical half (sprints merged, README `status: shipped`, sprint statuses ticked with refs, a real
