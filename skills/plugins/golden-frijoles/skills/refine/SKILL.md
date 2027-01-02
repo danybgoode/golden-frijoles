@@ -264,8 +264,7 @@ going; on hand off, emit its next-session prompt instead. Cadence + template: `r
 
 ## Definition of Ready this skill must hit before scaffolding
 - "As a / I want / so that" clear; acceptance testable by the product owner.
-- **The four are said** (Stage 1.5): why · the number it moves, or one sentence on why none · the appetite · the day
-  to read the result. An idea needs only a title. And the lane is named (shaped bet / fixed scope / reactive).
+- **The four are said** (Stage 1.5): why · the number it moves, or why none · the appetite · the day to read it. The lane is named (shaped bet / fixed scope / reactive).
 - **For a shaped bet: the pitch is complete** — bill of materials (What/Why, product-owner-edited),
   rabbit holes, no-gos (Stage 4.5).
 - Stage-2.5 bucket named (already-possible / light / new).
