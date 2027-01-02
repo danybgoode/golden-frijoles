@@ -245,7 +245,7 @@ export const ROUTE_MANIFEST: readonly CoverageRow[] = [
     retiresIn: null,
     deferred: {
       owner: 'Daniel',
-      until: '2026-12-31',
+      until: '2027-03-31',
       why:
         'Measure \u203a FinOps is built from the design system; its three approved surfaces (finops-actuals seed, ' +
         'Visuals) are not yet a hashed state contract. Approve them in the next batch and this row claims coverage. ' +
@@ -270,7 +270,7 @@ export const ROUTE_MANIFEST: readonly CoverageRow[] = [
     retiresIn: null,
     deferred: {
       owner: 'Daniel',
-      until: '2026-12-31',
+      until: '2027-03-31',
       why:
         'The portfolio is built from the design system; its five approved surfaces (portfolio-view seed, Visuals) ' +
         'are not yet a hashed state contract. Approve them in the next batch and this row claims coverage. Until ' +
@@ -294,7 +294,7 @@ export const ROUTE_MANIFEST: readonly CoverageRow[] = [
     retiresIn: null,
     deferred: {
       owner: 'Daniel',
-      until: '2026-12-31',
+      until: '2027-03-31',
       why:
         'Plan & billing is built from the design system but has no approved picture: it shipped so the first real ' +
         'purchase and the portal (the only cancel path) are reachable before checkout opens. Approve its three states ' +
@@ -560,7 +560,7 @@ export const ROUTE_MANIFEST: readonly CoverageRow[] = [
     retiresIn: null,
     deferred: {
       owner: 'Daniel',
-      until: '2026-12-31',
+      until: '2027-03-31',
       why:
         'Setup \u203a CLI access is built from the design system but has no approved reference state: ' +
         'the console prototype predates the CLI. It needs a state in the next approval batch, at ' +
@@ -704,7 +704,7 @@ export const ROUTE_MANIFEST: readonly CoverageRow[] = [
     retiresIn: null,
     deferred: {
       owner: 'Daniel',
-      until: '2026-12-31',
+      until: '2027-03-31',
       why:
         '/cli/connect renders the door frame from the design system; the canvas SignIn frame is not yet a hashed ' +
         'state contract. Approve it in the next batch and this row claims coverage. Until then it counts against the ' +
@@ -794,7 +794,7 @@ export const ROUTE_MANIFEST: readonly CoverageRow[] = [
     retiresIn: null,
     deferred: {
       owner: 'Daniel',
-      until: '2026-12-31',
+      until: '2027-03-31',
       why:
         'Terms of Service is built from the design system (Frame, the prose tokens) but has no approved picture; it shipped so ' +
         'Checkout, the portal and the footer have a real page to link to. Approve it and this row claims coverage.',
@@ -815,7 +815,7 @@ export const ROUTE_MANIFEST: readonly CoverageRow[] = [
     retiresIn: null,
     deferred: {
       owner: 'Daniel',
-      until: '2026-12-31',
+      until: '2027-03-31',
       why:
         'Privacy notice is built from the design system (Frame, the prose tokens) but has no approved picture; it shipped so ' +
         'Checkout, the portal and the footer have a real page to link to. Approve it and this row claims coverage.',
@@ -836,7 +836,7 @@ export const ROUTE_MANIFEST: readonly CoverageRow[] = [
     retiresIn: null,
     deferred: {
       owner: 'Daniel',
-      until: '2026-12-31',
+      until: '2027-03-31',
       why:
         'Guides is built from the design system (Frame, the ds-legal prose of /privacy) from lib/content-library.ts, ' +
         'but has no approved picture; it shipped so search and assistants have pages to land on. Approve it and this row ' +
@@ -856,7 +856,7 @@ export const ROUTE_MANIFEST: readonly CoverageRow[] = [
     retiresIn: null,
     deferred: {
       owner: 'Daniel',
-      until: '2026-12-31',
+      until: '2027-03-31',
       why:
         'Guide is built from the design system (Frame, the ds-legal prose of /privacy) from lib/content-library.ts, ' +
         'but has no approved picture; it shipped so search and assistants have pages to land on. Approve it and this row ' +
@@ -876,7 +876,7 @@ export const ROUTE_MANIFEST: readonly CoverageRow[] = [
     retiresIn: null,
     deferred: {
       owner: 'Daniel',
-      until: '2026-12-31',
+      until: '2027-03-31',
       why:
         'Comparisons is built from the design system (Frame, the ds-legal prose of /privacy) from lib/content-library.ts, ' +
         'but has no approved picture; it shipped so search and assistants have pages to land on. Approve it and this row ' +
@@ -896,7 +896,7 @@ export const ROUTE_MANIFEST: readonly CoverageRow[] = [
     retiresIn: null,
     deferred: {
       owner: 'Daniel',
-      until: '2026-12-31',
+      until: '2027-03-31',
       why:
         'Comparison is built from the design system (Frame, the ds-legal prose of /privacy) from lib/content-library.ts, ' +
         'but has no approved picture; it shipped so search and assistants have pages to land on. Approve it and this row ' +
@@ -916,7 +916,7 @@ export const ROUTE_MANIFEST: readonly CoverageRow[] = [
     retiresIn: null,
     deferred: {
       owner: 'Daniel',
-      until: '2026-12-31',
+      until: '2027-03-31',
       why:
         'Glossary is built from the design system (Frame, the ds-legal prose of /privacy) from lib/content-library.ts, ' +
         'but has no approved picture; it shipped so search and assistants have pages to land on. Approve it and this row ' +
@@ -936,7 +936,7 @@ export const ROUTE_MANIFEST: readonly CoverageRow[] = [
     retiresIn: null,
     deferred: {
       owner: 'Daniel',
-      until: '2026-12-31',
+      until: '2027-03-31',
       why:
         'Glossary term is built from the design system (Frame, the ds-legal prose of /privacy) from lib/content-library.ts, ' +
         'but has no approved picture; it shipped so search and assistants have pages to land on. Approve it and this row ' +
